@@ -309,6 +309,13 @@ export const HELP = {
     subs: {
       list: { summary: 'Name, title, type, platforms', risk: 'read', usage: ['ooomni skill list [-a <account>]'], options: [['-a, --account <id>', 'shared ones plus this account\'s own']], examples: ['ooomni skill list -a kitchen'] },
       show: { summary: 'Read one', risk: 'read', usage: ['ooomni skill show <name>'], examples: ['ooomni skill show cooking-short'] },
+      install: {
+        summary: 'Teach the AI tools on this computer to use Ooomni itself',
+        risk: 'write',
+        usage: ['ooomni skill install                                      every tool found here', 'ooomni skill install <claude | agents | workbuddy> ...'],
+        notes: ['Copies the SKILL.md of Ooomni to ~/.claude/skills/ooomni (Claude Code), ~/.agents/skills/ooomni (Codex, Antigravity) and ~/.workbuddy/skills/ooomni (WorkBuddy).', 'These are outside the content folder: ask the user first.', '`ooomni update` keeps the copies current. A different skill with the same name is left alone.'],
+        examples: ['ooomni skill install', 'ooomni skill install claude'],
+      },
     },
   },
   research: {

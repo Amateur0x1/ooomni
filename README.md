@@ -33,7 +33,7 @@ Ooomni 想把这条路接起来：
 4. 在程序文件夹里依次运行 npm install、npm run build、npm link。我在国内的话，npm install 后面加上 --registry=https://registry.npmmirror.com，只对这一次生效，不要改我电脑上的 npm 设置。不要用 sudo，遇到权限问题先跟我说。
 5. 运行 ooomni studio。它会留在后台，并在浏览器里打开网页。
 6. 告诉我接下来在网页里做三件事：选放内容的文件夹、装浏览器插件、新建账号。这些由我来点，我卡住了你再帮我。
-7. 等我说好了，再运行 ooomni doctor 和 ooomni status，确认能用，再告诉我第一步可以做什么。
+7. 等我说好了，再运行 ooomni doctor 和 ooomni status，确认能用。然后问我要不要让你以后在哪里都认识 Ooomni，我同意了再运行 ooomni skill install。最后告诉我第一步可以做什么。
 ```
 
 ### 需要准备什么
@@ -94,6 +94,22 @@ npm_config_registry=https://registry.npmmirror.com ooomni update
 
 支持的平台：小红书、抖音、B 站、微信公众号、Instagram、YouTube、X。平台会改版，哪个对不上了，欢迎提 issue。
 
+## 让 AI 认识 Ooomni
+
+仓库最外层的 [`SKILL.md`](SKILL.md) 是写给 AI 看的使用说明。运行一次，就会放到这台电脑上各个 AI 工具读得到的地方：
+
+```bash
+ooomni skill install
+```
+
+| AI 工具 | 放在哪 |
+|---|---|
+| Claude Code | `~/.claude/skills/ooomni/SKILL.md` |
+| Codex、Antigravity | `~/.agents/skills/ooomni/SKILL.md` |
+| WorkBuddy | `~/.workbuddy/skills/ooomni/SKILL.md` |
+
+`ooomni init` 会先问你要不要放，`ooomni update` 会一起更新。其他支持 Agent Skills 的工具，把 `SKILL.md` 放进它的 `skills/ooomni/` 文件夹就行。放好后新开一个对话，说「看看我的账号现在该做什么」。
+
 ## 更新
 
 对 AI 说一句「更新 Ooomni」，或者自己运行：
@@ -117,7 +133,7 @@ AI 从 `ooomni status` 开始就行，每一层都有 `--help`。
 | `show` | 一条作品的全部资料 |
 | `refs` | 找参考、写拆解 |
 | `assets` | 找音效、音乐、图片，打标签 |
-| `skill` | 看沉淀下来的做法 |
+| `skill` | 看沉淀下来的做法；让 AI 工具认识 Ooomni |
 | `research` | 查搜索词、Reddit 和 App Store 评论 |
 | `forecast` | 发布前猜播放量，之后对答案 |
 | `finance` | 记账号的投入和收入 |
