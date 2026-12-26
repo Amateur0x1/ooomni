@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ooomni</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="top">
+      <select id="account" aria-label="账号"></select>
+      <button class="btn" id="openStudioBtn">去 Studio 看参考</button>
+    </header>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="平台"></nav>
+
+    <p class="notice" id="offline" hidden>Ooomni 没有打开。启动后这里会自动连上。</p>
+
+    <section id="otherSite" hidden></section>
+
+    <section id="catchCard">
+      <div id="catchGrant" hidden>
+        <button class="btn primary full" id="catchGrantBtn">允许并开启</button>
+      </div>
+      <div id="catchBody" hidden>
+        <div class="row small">
+          <span id="catchFrom"></span>
+          <button class="link" id="catchRefresh">重新读取</button>
+        </div>
+        <input class="field title" id="catchTitle" type="text" placeholder="标题" aria-label="标题" />
+        <dl class="stats" id="catchStats" hidden></dl>
+        <p class="text" id="catchText" hidden></p>
+        <div class="catch-list" id="catchMedia"></div>
+        <div class="catch-images" id="catchImages"></div>
+        <input class="field" id="catchNotes" type="text" placeholder="为什么抓它？（可不填）" aria-label="备注" />
+        <div class="btn-row">
+          <button class="btn primary" id="catchSaveBtn">抓下来</button>
+          <button class="btn" id="catchCancelBtn" hidden>取消</button>
+        </div>
+      </div>
+      <div class="progress-wrap" id="catchProgress" hidden><div class="progress-bar" id="catchBar"></div></div>
+      <p class="hint catch-msg" id="catchMsg" role="status"></p>
+    </section>
+
+    <details class="safety">
+      <summary>隐私与安全</summary>
+      <ul>
+        <li>不读取、不上传 Cookie、Token 和密码。</li>
+        <li>只读当前网页上已经显示的内容，点了「抓下来」才保存。</li>
+        <li>抓到的东西只存到这台电脑。</li>
+      </ul>
+    </details>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

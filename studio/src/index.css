@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  /* 主色很亮，只用来铺底；文字和描边用看得清的一档 */
+  --text-color-primary: var(--primary-ink);
+  --border-color-primary: var(--primary-ink);
+  --stroke-primary: var(--primary-ink);
+  --fill-primary: var(--primary-ink);
+  --ring-color-primary: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.98 0.002 128);
+  --foreground: oklch(0.2 0.006 128);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.006 128);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.006 128);
+  --primary: oklch(0.88 0.21 124);
+  --primary-foreground: oklch(0.2 0.03 128);
+  --primary-ink: oklch(0.47 0.125 132);
+  --secondary: oklch(0.95 0.003 128);
+  --secondary-foreground: oklch(0.2 0.006 128);
+  --muted: oklch(0.95 0.003 128);
+  --muted-foreground: oklch(0.49 0.006 128);
+  --accent: oklch(0.935 0.008 128);
+  --accent-foreground: oklch(0.2 0.006 128);
+  --border: oklch(0.895 0.004 128);
+  --ring: oklch(0.47 0.125 132);
+}
+
+.dark {
+  --background: oklch(0.15 0.003 128);
+  --foreground: oklch(0.97 0.003 128);
+  --card: oklch(0.19 0.004 128);
+  --card-foreground: oklch(0.97 0.003 128);
+  --popover: oklch(0.19 0.004 128);
+  --popover-foreground: oklch(0.97 0.003 128);
+  --primary: oklch(0.89 0.205 124);
+  --primary-foreground: oklch(0.2 0.03 128);
+  --primary-ink: oklch(0.89 0.205 124);
+  --secondary: oklch(0.245 0.005 128);
+  --secondary-foreground: oklch(0.97 0.003 128);
+  --muted: oklch(0.24 0.004 128);
+  --muted-foreground: oklch(0.7 0.006 128);
+  --accent: oklch(0.275 0.012 128);
+  --accent-foreground: oklch(0.97 0.003 128);
+  --border: oklch(0.295 0.005 128);
+  --ring: oklch(0.89 0.205 124);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", system-ui, sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+/* 能点的卡片：悬停抬起、按下收一点，用弹簧阻尼回弹 */
+main .bg-card.cursor-pointer {
+  transition: transform 0.6s linear(0.000, 0.065, 0.225, 0.428, 0.637, 0.823, 0.971, 1.075, 1.136, 1.161, 1.158, 1.137, 1.106, 1.071, 1.039, 1.013, 0.993, 0.981, 0.975, 0.974, 0.976, 0.981, 0.986, 0.992, 0.996, 1.000, 1.003, 1.004, 1.004, 1.004, 1.003, 1.003, 1), border-color 0.15s;
+}
+main .bg-card.cursor-pointer:hover {
+  transform: translateY(-3px);
+}
+main .bg-card.cursor-pointer:active {
+  transform: scale(0.975);
+  transition-duration: 0.12s, 0.15s;
+  transition-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  main .bg-card.cursor-pointer,
+  main .bg-card.cursor-pointer:is(:hover, :active) {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 所见即所得编辑器里的内容；样子和 Markdown 组件一致 */
+.rich {
+  position: relative;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+.rich[data-placeholder]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.rich > * + *,
+.rich blockquote > * + * {
+  margin-top: 0.75rem;
+}
+.rich :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rich :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  margin-top: 1.5rem;
+}
+.rich h1 { font-size: 1.25rem; font-weight: 700; }
+.rich h2 { font-size: 1.125rem; font-weight: 700; }
+.rich h3 { font-size: 1rem; }
+.rich :is(strong, b) { font-weight: 600; }
+/* 浏览器合并段落时会塞一些行内样式，不让它生效 */
+.rich :is(p, li, strong, b, em, i, del, h1, h2, h3, h4, h5, h6)[style] {
+  color: inherit !important;
+  background: none !important;
+}
+.rich :is(span:not([data-md]), font) {
+  font: inherit !important;
+  color: inherit !important;
+  background: none !important;
+}
+.rich a {
+  color: var(--primary-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+}
+.rich code {
+  border-radius: 0.25rem;
+  background: var(--muted);
+  padding: 0.125rem 0.25rem;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.88em;
+}
+.rich pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--muted);
+  padding: 0.75rem;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.75rem;
+}
+.rich blockquote {
+  margin-left: 0 !important;
+  border: 0 !important;
+  border-left: 2px solid color-mix(in oklab, var(--primary) 50%, transparent) !important;
+  padding-left: 1rem !important;
+  color: var(--muted-foreground);
+}
+.rich :is(ul, ol) { padding-left: 1.5rem; }
+.rich ul { list-style: disc; }
+.rich ol { list-style: decimal; }
+.rich li + li,
+.rich li > :is(ul, ol, p, pre) { margin-top: 0.375rem; }
+.rich li::marker { color: var(--muted-foreground); }
+.rich li[data-checked] {
+  position: relative;
+  list-style: none;
+}
+.rich li[data-checked]::before {
+  content: '';
+  position: absolute;
+  left: -1.375rem;
+  top: 0.35rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1.5px solid var(--muted-foreground);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+.rich li[data-checked='true']::before {
+  border-color: var(--primary);
+  background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23121909' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain;
+}
+.rich hr {
+  margin-block: 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.rich table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rich :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.rich th {
+  background: var(--muted);
+  font-weight: 600;
+}
+.rich [data-md] {
+  border-radius: 0.375rem;
+  background: var(--muted);
+  padding: 0.125rem 0.375rem;
+}
+.rich img {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 480px;
+  border-radius: 0.5rem;
+}

@@ -1,0 +1,347 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0a;
+  --card: #131412;
+  --line: #2c2d2a;
+  --text: #f4f5f3;
+  --muted: #9d9f9b;
+  --accent: #bff037;
+  --accent-ink: #bff037;
+  --on-accent: #121909;
+  --accent-soft: #262923;
+  --warn: #f5b942;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f8f9f7;
+    --card: #ffffff;
+    --line: #dbddda;
+    --text: #151714;
+    --muted: #5f615d;
+    --accent: #bbed26;
+    --accent-ink: #3f680b;
+    --on-accent: #121909;
+    --accent-soft: #e8ebe5;
+    --warn: #8a5a00;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  min-width: 280px;
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+}
+p,
+ul {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
+}
+.top {
+  display: flex;
+  gap: 8px;
+}
+.top select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  font-weight: 600;
+}
+.top .btn {
+  flex: none;
+}
+/* 新版 Chrome 能直接给下拉列表换样子；旧版还是系统自带的 */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    cursor: pointer;
+  }
+  selectedcontent,
+  option {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: -3px 3px 0 auto;
+    border: solid var(--muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  ::picker(select) {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  }
+  option {
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  option:hover,
+  option:focus-visible {
+    outline: none;
+    background: var(--accent-soft);
+  }
+  option:checked {
+    font-weight: 600;
+  }
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent-ink);
+  }
+}
+.tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 10px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+.tab img,
+.tab svg {
+  width: 22px;
+  height: 22px;
+}
+.tab:hover {
+  background: var(--card);
+}
+.tab[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.small,
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hint {
+  margin-top: 8px;
+}
+.notice {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.progress-wrap {
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--line);
+}
+.progress-bar {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn {
+  flex: 1;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--accent-ink);
+}
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn.slim {
+  flex: none;
+  padding: 5px 10px;
+}
+.btn.full {
+  width: 100%;
+  margin-top: 10px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.link {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--text);
+}
+.field {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+}
+.field.title {
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stats dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stats dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.text {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.catch-list {
+  max-height: 220px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+.catch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.catch-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catch-size {
+  font-size: 12px;
+  color: var(--muted);
+}
+.catch-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.catch-img {
+  position: relative;
+  cursor: pointer;
+}
+.catch-img img {
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.catch-img input {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  margin: 0;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+.catch-msg {
+  white-space: pre-line;
+}
+.catch-msg:empty {
+  display: none;
+}
+.warn-text {
+  color: var(--warn);
+}
+.safety {
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.safety summary {
+  cursor: pointer;
+}
+.safety ul {
+  padding: 6px 0 0 16px;
+}

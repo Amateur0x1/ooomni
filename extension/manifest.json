@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "Ooomni",
+  "version": "0.12.2",
+  "description": "把想学的帖子抓进 Ooomni 参考库：作者、正文、数据、图片和视频，按平台分开看。同时负责把 Studio 里的作品填进各平台的发布页（由你确认发布），以及只读同步自己的作品数据。不采集 Cookie。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "打开 Ooomni 侧边栏",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "webRequest",
+    "scripting",
+    "declarativeNetRequestWithHostAccess",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:24900/*",
+    "http://localhost:24900/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://creator.douyin.com/*",
+    "https://member.bilibili.com/*",
+    "https://passport.bilibili.com/*",
+    "https://mp.weixin.qq.com/*",
+    "https://www.instagram.com/*",
+    "https://studio.youtube.com/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.xiaohongshu.com/*",
+    "https://www.douyin.com/*",
+    "https://www.bilibili.com/*",
+    "https://api.bilibili.com/*",
+    "https://www.youtube.com/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:24900/*",
+        "http://localhost:24900/*"
+      ],
+      "js": [
+        "content-studio.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://creator.xiaohongshu.com/*",
+        "https://creator.douyin.com/*",
+        "https://member.bilibili.com/*",
+        "https://passport.bilibili.com/*",
+        "https://mp.weixin.qq.com/*",
+        "https://www.instagram.com/*",
+        "https://studio.youtube.com/*",
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content-creator.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "minimum_chrome_version": "114"
+}

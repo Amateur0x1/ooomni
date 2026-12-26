@@ -1,0 +1,299 @@
+import { useEffect, useState } from 'react'
+import { Image as ImageIcon, Loader2, Pencil, Plug, RefreshCw } from 'lucide-react'
+import { AccountDialog } from '@/components/AccountDialog'
+import { coverOf, type HomeAccount } from '@/components/AccountHome'
+import { AccountAvatar, titleWithoutId } from '@/components/AppSidebar'
+import { PlatformLogo, PlatformLogos } from '@/components/PlatformLogo'
+import { SyncNotices } from '@/components/ConnectorsPage'
+import { BarList, LineChart } from '@/components/charts'
+import { PostDataDialog, type PostGroup } from '@/components/PostDataDialog'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  formatNumber, formatTime, publishMs, MAIN_METRICS, sumMetric,
+  type MetricKey, type TrendPoint, type WorkItem,
+} from '@/lib/analytics'
+import { assetFolderLabel, PLATFORMS } from '@/lib/platformAssets'
+import { boundPlatforms, useAnalytics } from '@/lib/useAnalytics'
+import { cancelAnalyticsSync, startPostSync, type ExtensionPlatform } from '@/lib/xhsExtensionBridge'
+import { cn } from '@/lib/utils'
+
+function groupPosts(account: HomeAccount, items: WorkItem[]): PostGroup[] {
+  const groups = new Map<string, PostGroup>()
+  for (const item of items) {
+    const post = account.posts.find((p) => p.id === item.postId)
+    const key = post ? post.id : `${item.platform}:${item.id}`
+    const g = groups.get(key)
+    if (g) g.items.push(item)
+    else
+      groups.set(key, {
+        key,
+        postId: post?.id || null,
+        title: post ? titleWithoutId(post) || post.id : item.title || '没有标题',
+        cover: (post && coverOf(post)) || item.coverUrl,
+        items: [item],
+      })
+  }
+  return [...groups.values()]
+}
+
+const pointsOf = (trend: TrendPoint[] | undefined, key: MetricKey | 'followers') =>
+  (trend || []).flatMap((p) => (p[key] == null ? [] : [{ at: p.at, value: p[key] as number }]))
+
+export function Dashboard({
+  account,
+  projects,
+  onAccountSaved,
+  onOpenPost,
+  openItem = null,
+  onOpenConnectors,
+  onItemOpened,
+}: {
+  account: HomeAccount
+  projects: { id: string; name: string }[]
+  onAccountSaved: () => Promise<unknown>
+  onOpenPost: (postId: string) => void
+  openItem?: string | null // 从日历点进来，直接打开这条
+  onOpenConnectors: () => void
+  onItemOpened?: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const analytics = useAnalytics(account.id)
+  const { data, error, task, syncError, running, start, sync, change } = analytics
+  const [view, setView] = useState<'all' | ExtensionPlatform>('all')
+  const [metric, setMetric] = useState<MetricKey>('views')
+  const [sort, setSort] = useState<'new' | 'metric'>('new')
+  const [openKey, setOpenKey] = useState<string | null>(openItem)
+  useEffect(() => {
+    if (openItem) onItemOpened?.()
+  }, [openItem, onItemOpened])
+
+  if (error && !data) return <Card className="p-10 text-center text-sm text-muted-foreground">数据读不出来：{error}</Card>
+  if (!data) return <div className="flex justify-center p-20"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="正在读取数据" /></div>
+
+  const bound = boundPlatforms(data)
+  const withData = bound.filter((p) => data.platforms[p])
+  const current = view !== 'all' && bound.includes(view) ? view : 'all'
+  const scope = current === 'all' ? withData : withData.filter((p) => p === current)
+  const items = scope.flatMap((p) => data.platforms[p]?.items || [])
+  const only = current !== 'all' ? current : withData.length === 1 ? withData[0] : null
+  const metricLabel = MAIN_METRICS.find((m) => m.key === metric)?.label || ''
+
+  // 和上一次同步比；只算两次都有数字的平台
+  const delta = (key: MetricKey | 'followers') => {
+    const diffs = scope.flatMap((p) => {
+      const pts = pointsOf(data.trends[p], key)
+      return pts.length < 2 ? [] : [pts[pts.length - 1].value - pts[pts.length - 2].value]
+    })
+    return diffs.length ? diffs.reduce((a, b) => a + b, 0) : null
+  }
+  const followers = (current === 'all' ? bound : [current]).map((p) => data.bindings[p]?.followers).filter((v): v is number => typeof v === 'number')
+  const groups = groupPosts(account, items).sort((a, b) =>
+    sort === 'metric'
+      ? (sumMetric(b.items, metric) ?? -1) - (sumMetric(a.items, metric) ?? -1)
+      : Math.max(...b.items.map((i) => publishMs(i.publishTime))) - Math.max(...a.items.map((i) => publishMs(i.publishTime))),
+  )
+  const opened = groupPosts(account, withData.flatMap((p) => data.platforms[p]?.items || [])).find((g) => g.items.some((i) => `${i.platform}:${i.id}` === openKey))
+
+  const stat = (label: string, value: number | null, change: number | null, key?: MetricKey) => {
+    const inner = (
+      <>
+        <span className="block text-xs text-muted-foreground">{label}</span>
+        <span className="mt-1 block text-2xl font-semibold tracking-tight">{formatNumber(value)}</span>
+        <span className="mt-0.5 block h-4 text-[11px] text-muted-foreground">
+          {change == null ? '' : change === 0 ? '和上次一样' : `比上次 ${change > 0 ? '+' : '−'}${formatNumber(Math.abs(change))}`}
+        </span>
+      </>
+    )
+    const cls = 'rounded-xl border bg-card px-4 py-3 text-left'
+    return key ? (
+      <button
+        key={label}
+        type="button"
+        aria-pressed={metric === key}
+        onClick={() => setMetric(key)}
+        className={cn(cls, 'cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', metric === key ? 'border-primary' : 'border-border hover:border-primary/40')}
+      >
+        {inner}
+      </button>
+    ) : (
+      <div key={label} className={cn(cls, 'border-border')}>{inner}</div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label="编辑头像和资料"
+          title="编辑头像和资料"
+          className="group relative shrink-0 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AccountAvatar account={account} className="h-14 w-14 rounded-2xl text-xl" />
+          <span className="absolute -bottom-1 -right-1 rounded-full border border-border bg-popover p-1 text-muted-foreground group-hover:text-foreground">
+            <Pencil className="h-3 w-3" />
+          </span>
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-2xl font-bold tracking-tight">{account.name}</h1>
+          {account.profile.bio && <p className="mt-0.5 line-clamp-2 text-sm text-foreground/80">{account.profile.bio}</p>}
+          {account.project.name !== account.name && <p className="mt-0.5 text-xs text-muted-foreground">项目 · {account.project.name}</p>}
+        </div>
+        {bound.length > 0 &&
+          (running ? (
+            <Button variant="outline" onClick={() => cancelAnalyticsSync().catch(() => {})}>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              停止同步
+            </Button>
+          ) : (
+            <Button onClick={() => sync(current === 'all' ? bound : [current])}>
+              <RefreshCw className="h-4 w-4" />
+              {current === 'all' ? '同步全部平台' : `同步${assetFolderLabel(current)}`}
+            </Button>
+          ))}
+      </header>
+
+      <SyncNotices account={account} analytics={analytics} />
+
+      {withData.length > 0 && (
+        <>
+          <div className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1" role="group" aria-label="看哪个平台">
+            {(['all', ...bound] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={current === p}
+                onClick={() => setView(p)}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  current === p ? 'bg-accent font-medium' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {p !== 'all' && <PlatformLogo platform={p} />}
+                {p === 'all' ? '汇总' : assetFolderLabel(p)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {withData.length > 0 && (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            {MAIN_METRICS.map((m) => stat(m.label, sumMetric(items, m.key), delta(m.key), m.key))}
+            {stat('粉丝', followers.length ? followers.reduce((a, b) => a + b, 0) : null, delta('followers'))}
+          </div>
+
+          {!only ? (
+            <div className="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <Card className="p-5">
+                <h2 className="text-sm font-semibold">各平台{metricLabel}</h2>
+                <p className="mb-3 text-xs text-muted-foreground">每个平台最近 40 条作品的合计，点一行看这个平台</p>
+                <BarList
+                  rows={withData
+                    .map((p) => ({ id: p, label: assetFolderLabel(p), value: sumMetric(data.platforms[p]?.items || [], metric) }))
+                    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1))}
+                  onSelect={(id) => setView(id as ExtensionPlatform)}
+                />
+              </Card>
+              <Card className="p-5">
+                <h2 className="text-sm font-semibold">{metricLabel}变化</h2>
+                <p className="mb-3 text-xs text-muted-foreground">每个平台单独一格，刻度各不相同</p>
+                <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                  {withData.map((p) => (
+                    <div key={p}>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><PlatformLogo platform={p} />{assetFolderLabel(p)}</div>
+                      <LineChart points={pointsOf(data.trends[p], metric)} label={`${assetFolderLabel(p)}${metricLabel}`} height={110} />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <Card className="p-5">
+              <h2 className="text-sm font-semibold">{assetFolderLabel(only)}{metricLabel}变化</h2>
+              <p className="mb-3 text-xs text-muted-foreground">
+                最近 40 条作品的合计{data.platforms[only] && `，更新于 ${formatTime(data.platforms[only]!.scrapedAt)}`}
+              </p>
+              <LineChart points={pointsOf(data.trends[only], metric)} label={metricLabel} height={240} />
+            </Card>
+          )}
+
+          <section className="space-y-3">
+            <div className="flex items-center gap-1">
+              <h2 className="flex-1 text-sm font-semibold">帖子 <span className="font-normal text-muted-foreground">{groups.length}</span></h2>
+              {(['new', 'metric'] as const).map((s) => (
+                <Button key={s} size="sm" variant={sort === s ? 'secondary' : 'ghost'} aria-pressed={sort === s} onClick={() => setSort(s)}>
+                  {s === 'new' ? '最新' : `${metricLabel}最多`}
+                </Button>
+              ))}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {groups.map((g) => (
+                <button
+                  key={g.key}
+                  type="button"
+                  onClick={() => setOpenKey(`${g.items[0].platform}:${g.items[0].id}`)}
+                  className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="flex aspect-video w-full items-center justify-center overflow-hidden bg-muted/60">
+                    {g.cover ? (
+                      <img src={g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
+                    ) : (
+                      <ImageIcon className="h-7 w-7 text-muted-foreground/40" />
+                    )}
+                  </span>
+                  <span className="flex flex-1 flex-col gap-2.5 p-3.5">
+                    <span className="line-clamp-2 text-sm font-semibold leading-snug">{g.title}</span>
+                    <span className="mt-auto grid grid-cols-3 gap-2">
+                      {(['views', 'likes', 'comments'] as const).map((k) => (
+                        <span key={k}>
+                          <span className="block text-sm font-semibold">{formatNumber(sumMetric(g.items, k))}</span>
+                          <span className="block text-[11px] text-muted-foreground">{k === 'views' ? '播放' : k === 'likes' ? '点赞' : '评论'}</span>
+                        </span>
+                      ))}
+                    </span>
+                    <PlatformLogos platforms={PLATFORMS.filter((p) => g.items.some((i) => i.platform === p))} className="h-[18px] w-[18px]" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {withData.length === 0 && (
+        <Card className="flex flex-col items-center gap-4 p-12 text-center text-sm text-muted-foreground">
+          {bound.length === 0 ? '还没有连接平台，连上之后这里就有数据。' : '平台已经连上了，同步一次就能看到数据。'}
+          {bound.length === 0 && (
+            <Button onClick={onOpenConnectors}>
+              <Plug className="h-4 w-4" />
+              去连接平台
+            </Button>
+          )}
+        </Card>
+      )}
+
+      {editing && <AccountDialog account={account} projects={projects} bindings={data.bindings} onSaved={onAccountSaved} onClose={() => setEditing(false)} />}
+
+      {opened && (
+        <PostDataDialog
+          group={opened}
+          analytics={data}
+          posts={account.posts}
+          task={task}
+          syncError={syncError}
+          onSync={(i) => start(() => startPostSync({ projectId: account.id, platform: i.platform, id: i.id, url: i.url, title: i.title }))}
+          onLink={(i, postId) => {
+            setOpenKey(`${i.platform}:${i.id}`)
+            change('link', { platform: i.platform, itemId: i.id, postId })
+          }}
+          onOpenPost={onOpenPost}
+          onClose={() => setOpenKey(null)}
+        />
+      )}
+    </div>
+  )
+}
