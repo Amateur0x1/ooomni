@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   CalendarClock,
-  Check,
   CheckCircle2,
-  Copy,
   Film,
   Hash,
   Image as ImageIcon,
@@ -21,7 +19,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DateInput } from '@/components/ui/date-input'
 import { cn } from '@/lib/utils'
-import { EXTENSION_DIR } from '@/lib/workspace'
 import { assetFolderLabel, isSameAsset, missingAssigned, otherAssets, platformAssets } from '@/lib/platformAssets'
 import {
   cancelXhsPublish,
@@ -213,7 +210,6 @@ export function XhsPublishDialog({
   const [saveNotice, setSaveNotice] = useState<string>('')
   const [submitting, setSubmitting] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [copiedPath, setCopiedPath] = useState(false)
 
   // Reset platform on open
   useEffect(() => {
@@ -594,33 +590,10 @@ export function XhsPublishDialog({
           </div>
 
           {extInstalled === false && (
-            <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
-              <p className="font-medium text-foreground">首次安装（30 秒）：</p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-                <li>
-                  在 Chrome / Edge 打开 <code className="rounded bg-muted px-1 py-0.5 text-foreground">chrome://extensions</code> 并开启右上角「开发者模式」
-                </li>
-                <li className="flex flex-wrap items-center gap-1.5">
-                  <span>点击「加载已解压的扩展程序」，选择：</span>
-                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-                    {EXTENSION_DIR}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(EXTENSION_DIR)
-                      setCopiedPath(true)
-                      setTimeout(() => setCopiedPath(false), 1500)
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[11px] text-foreground hover:bg-muted"
-                  >
-                    {copiedPath ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                    {copiedPath ? '已复制' : '复制路径'}
-                  </button>
-                </li>
-                <li>回到本页点「重新检测」或刷新页面即可一键发布。</li>
-              </ol>
-            </div>
+            <p className="text-xs text-muted-foreground">
+              <a href="/extension" target="_blank" className="text-primary underline-offset-2 hover:underline">看怎么安装或更新插件</a>
+              ，装好后回来点「重新检测」。
+            </p>
           )}
 
           {/* Asset Picker */}

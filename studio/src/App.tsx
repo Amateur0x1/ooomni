@@ -31,6 +31,8 @@ import { cn } from '@/lib/utils'
 import { COMMAND, HOME } from '@/lib/workspace'
 import { XhsPublishDialog } from '@/components/XhsPublishDialog'
 import { NewAccount } from '@/components/NewAccount'
+import { ExtensionPage } from '@/components/ExtensionPage'
+import { useExtension } from '@/lib/useExtension'
 import { PublishConfigPanel } from '@/components/PublishConfigPanel'
 import { CalendarView } from '@/components/CalendarView'
 import { AccountHome } from '@/components/AccountHome'
@@ -230,6 +232,8 @@ export default function App() {
   const assetQuery = route.view === 'assets' ? route.q : ''
 
   const [serverStale, setServerStale] = useState(false)
+  const extension = useExtension()
+  const [hideTip, setHideTip] = useState(() => localStorage.getItem('studio-extension-tip') || '')
   const [skills, setSkills] = useState<SkillItem[]>([])
 
   const loadData = async () => {
@@ -276,7 +280,7 @@ export default function App() {
       localStorage.setItem('studio-account', route.owner)
       return
     }
-    if (route.view === 'references' && !route.projectId) return
+    if (route.view === 'extension' || (route.view === 'references' && !route.projectId)) return
     setLastAccount(route.projectId || '')
     if (route.projectId) localStorage.setItem('studio-account', route.projectId)
   }, [route])
@@ -334,6 +338,7 @@ export default function App() {
   }
   const openView = (view: SidebarView) => {
     if (view === 'projects') navigate(buildProjectPath(account?.id || null))
+    else if (view === 'extension') navigate('/extension')
     else if (view === 'create') navigate(account ? buildCreatePath(account.id) : '/')
     else if (view === 'topics') navigate(account ? buildTopicsPath(account.id) : '/')
     else if (view === 'connectors') navigate(account ? buildConnectorsPath(account.id) : '/')
@@ -361,6 +366,8 @@ export default function App() {
       document.title = 'Ooomni · 灵感与选题'
     } else if (route.view === 'connectors') {
       document.title = 'Ooomni · 连接器'
+    } else if (route.view === 'extension') {
+      document.title = 'Ooomni · 浏览器插件'
     } else if (route.view === 'finance') {
       document.title = 'Ooomni · 财务'
     } else if (route.view === 'research') {
@@ -605,6 +612,7 @@ export default function App() {
         activePostId={activePost?.id || null}
         counts={{ connectors: bound?.projectId === account?.id && bound ? `${bound.count}/${PLATFORMS.length}` : undefined, topics: account?.schedule.filter((i) => !i.date && i.status !== 'published').length || 0, research: account?.research.filter((r) => !r.raw).length || 0, references: accountRefs.length, assets: assets.filter((a) => !a.account).length, skills: skills.filter((s) => !s.account).length, ownAssets: assets.filter((a) => account && a.account === account.id).length, ownSkills: skills.filter((s) => account && s.account === account.id).length }}
         dark={dark}
+        extensionTodo={extension.status === 'missing' || extension.status === 'old'}
         loading={loading}
         onSelectAccount={selectAccount}
         onNavigate={openView}
@@ -637,8 +645,28 @@ export default function App() {
             </p>
           </div>
         )}
+        {route.view !== 'extension' && (extension.status === 'missing' || extension.status === 'old') && hideTip !== extension.status && (
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm">
+            <span className="min-w-0 flex-1 basis-60">
+              {extension.status === 'old' ? '浏览器插件有新版，更新后才能用上新功能' : '还没装浏览器插件，现在不能收藏参考、填发布页和同步数据'}
+            </span>
+            <Button size="sm" onClick={() => navigate('/extension')}>{extension.status === 'old' ? '去更新' : '去安装'}</Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                localStorage.setItem('studio-extension-tip', extension.status)
+                setHideTip(extension.status)
+              }}
+            >
+              不再提示
+            </Button>
+          </div>
+        )}
         {/* MARKET REFERENCE LIBRARY (Category + Tag Organized) */}
-        {route.view === 'calendar' ? (
+        {route.view === 'extension' ? (
+          <ExtensionPage extension={extension} hasAccount={projects.length > 0} onNext={() => navigate(buildProjectPath(account?.id || null))} />
+        ) : route.view === 'calendar' ? (
           loading && projects.length === 0 ? (
             <p className="text-sm text-muted-foreground">加载中…</p>
           ) : (

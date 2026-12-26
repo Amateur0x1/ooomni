@@ -15,6 +15,12 @@ let analyticsAbortFlag = false
 // 点工具栏图标就打开侧边栏
 chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {})
 
+// 装插件时 Studio 往往已经开着：直接接上那些页面，不用用户刷新
+chrome.runtime.onInstalled.addListener(async () => {
+  const tabs = await chrome.tabs.query({ url: ['http://127.0.0.1:24900/*', 'http://localhost:24900/*'] })
+  for (const tab of tabs) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-studio.js'] }).catch(() => {})
+})
+
 // 0.8.0 及更早的版本会把公众号网址连同 token 存下来，这里清掉
 chrome.storage.local.get(ANALYTICS_STORAGE_KEY).then((stored) => {
   const latest = stored?.[ANALYTICS_STORAGE_KEY]

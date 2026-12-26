@@ -17,6 +17,7 @@ import {
   PanelLeft,
   PenLine,
   Plug,
+  Puzzle,
   RefreshCw,
   Sun,
   Wallet,
@@ -171,7 +172,7 @@ function AccountSwitcher({
 
 const LIST_LIMIT = 5
 
-export type SidebarView = 'projects' | 'topics' | 'research' | 'finance' | 'connectors' | 'create' | 'skills' | 'calendar' | 'references' | 'assets' | 'ownAssets' | 'ownSkills'
+export type SidebarView = 'projects' | 'topics' | 'research' | 'finance' | 'connectors' | 'extension' | 'create' | 'skills' | 'calendar' | 'references' | 'assets' | 'ownAssets' | 'ownSkills'
 
 interface AppSidebarProps {
   accounts: SidebarAccount[]
@@ -180,6 +181,7 @@ interface AppSidebarProps {
   activePostId: string | null
   counts: { connectors?: string; topics: number; research: number; references: number; assets: number; skills: number; ownAssets: number; ownSkills: number }
   dark: boolean
+  extensionTodo: boolean // 插件没装或者要更新
   loading: boolean
   onSelectAccount: (id: string | null) => void
   onNavigate: (view: SidebarView) => void
@@ -290,6 +292,7 @@ function SidebarBody({
   activePostId,
   counts,
   dark,
+  extensionTodo,
   loading,
   onSelectAccount,
   onNavigate,
@@ -461,6 +464,7 @@ function SidebarBody({
         {group('公共资料')}
         {item('assets', '素材', Layers, counts.assets, '公共素材')}
         {item('skills', 'Skills', WandSparkles, counts.skills, '公共 Skills')}
+        {item('extension', '浏览器插件', Puzzle, extensionTodo ? '去看看' : undefined)}
       </nav>
 
       <div className={cn('flex shrink-0 gap-1 border-t border-border p-3', collapsed && 'flex-col px-3.5 py-2')}>

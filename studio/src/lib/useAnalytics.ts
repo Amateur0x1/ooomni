@@ -46,7 +46,7 @@ export function useAnalytics(projectId: string) {
       const r = await run()
       if (!r.ok) setSyncError(r.error || '没能开始同步')
     } catch {
-      setSyncError('没有检测到 Ooomni 插件。在 chrome://extensions 里装好或刷新它，再刷新这个页面')
+      setSyncError('没有检测到 Ooomni 插件。到侧边栏的「浏览器插件」里看怎么装，再回来同步')
     }
   }
   const sync = (platforms: ExtensionPlatform[]) => start(() => startAnalyticsSync({ projectId, platforms, limit: 40 }))

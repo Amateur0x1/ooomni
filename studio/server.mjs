@@ -8,6 +8,8 @@ import { createAnalytics } from './analytics.mjs'
 import { handleResearch, listReports } from './research.mjs'
 import { handleCollect } from './collect.mjs'
 import { createLive } from './live.mjs'
+import { EXTENSION_DIR, handleExtension } from './extension.mjs'
+import { DIST_DIR, serveIndex } from './page.mjs'
 import { scanSkills, setSkillOwner } from './skills.mjs'
 import { CATEGORIES, createLedger } from '../src/finance/ledger.mjs' // 和 ooomni finance 用同一套规则
 import { createForecasts } from '../src/forecast/forecast.mjs' // 和 ooomni forecast 用同一套规则
@@ -18,12 +20,10 @@ import { countWorkFiles, createWorkFiles } from './workfiles.mjs'
 import { checkOwner, ownerOf, ownerRecord } from './owner.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DIST_DIR = path.join(__dirname, 'dist')
 const OMNI_ROOT = home()
 const OMNI_MEDIA_ROOT = path.join(OMNI_ROOT, 'media')
 const OMNI_AUDIO_ROOT = path.join(OMNI_ROOT, 'audio')
 const OMNI_REFS_ROOT = path.join(OMNI_ROOT, 'references', 'market')
-const EXTENSION_DIR = fileURLToPath(new URL('../extension', import.meta.url))
 const PORT = Number(process.env.PORT || 24900)
 
 const MIME = {
@@ -745,21 +745,6 @@ function isStale() {
   })
 }
 
-/** 页面要知道内容放在哪、命令叫什么：写进 index.html，一打开就有 */
-function serveIndex(res) {
-  let html
-  try {
-    html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8')
-  } catch {
-    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
-    res.end('Studio 的网页还没有打包，先在程序文件夹里运行 npm install 和 npm run build')
-    return
-  }
-  const info = JSON.stringify({ home: short(OMNI_ROOT), command: CMD, extension: path.resolve(EXTENSION_DIR) }).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })
-  res.end(html.replace('<head>', () => `<head><meta name="ooomni" content="${info}">`))
-}
-
 const handleLive = createLive({ distDir: DIST_DIR })
 
 const server = http.createServer((req, res) => {
@@ -807,6 +792,7 @@ const server = http.createServer((req, res) => {
     return
   }
   if (handleLive(req, res, pathname)) return
+  if (handleExtension(req, res, pathname)) return
   if (handleResearch(req, res, pathname, urlObj.searchParams, { mediaRoot: OMNI_MEDIA_ROOT, refsRoot: OMNI_REFS_ROOT })) return
   if (accounts.handle(req, res, pathname, urlObj.searchParams)) return
   if (analytics.handle(req, res, pathname, urlObj.searchParams)) return
@@ -1125,7 +1111,7 @@ const server = http.createServer((req, res) => {
     return
   }
 
-  serveIndex(res)
+  serveIndex(res, { home: short(OMNI_ROOT) })
 })
 
 server.on('error', (err) => {
