@@ -28,6 +28,6 @@ export async function runDoctor() {
   say(py ? true : null, 'Python 3', py || `没有。只有 ${CMD} assets 要用`);
   const ff = version('ffmpeg', '-version');
   say(ff ? true : null, 'ffmpeg', ff || '没有。只有收藏画面和声音分开的视频时要用');
-  console.log(`\n浏览器插件：在 chrome://extensions 打开「开发者模式」，点「加载已解压的扩展程序」，选 ${path.join(PROGRAM, 'extension')}`);
+  console.log(`\n浏览器插件：装没装、怎么装，看 ${service.url}/extension（文件夹：${path.join(PROGRAM, 'extension')}）`);
   if (bad) process.exitCode = 1;
 }

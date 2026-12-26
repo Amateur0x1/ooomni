@@ -73,10 +73,12 @@ test('never touches a process or a port that is not its own', async () => {
   await new Promise((r) => (other.close(r), other.closeAllConnections()));
 });
 
-test('ooomni studio needs a content folder and known words', () => {
+test('ooomni studio only takes known words, and a missing OOOMNI_HOME is an error', () => {
   const cli = (...a) => spawnSync(process.execPath, [path.join(root, 'bin', 'ooomni.mjs'), 'studio', ...a], { env, cwd: tmp, encoding: 'utf8' });
   assert.equal(cli('sotp').status, 1);
   assert.equal(cli('autostart').status, 1);
-  assert.equal(cli().status, 1);
+  const gone = spawnSync(process.execPath, [path.join(root, 'bin', 'ooomni.mjs'), 'studio', 'start'], { env: { ...env, OOOMNI_HOME: path.join(tmp, 'gone') }, encoding: 'utf8' });
+  assert.equal(gone.status, 1);
+  assert.match(gone.stderr, /OOOMNI_HOME/);
   assert.equal(cli('status').status, 1);
 });

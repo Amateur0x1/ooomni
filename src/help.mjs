@@ -255,11 +255,12 @@ export const HELP = {
   studio: {
     summary: 'The web page the user works in: http://127.0.0.1:24900. Stays open in the background',
     risk: 'write',
-    usage: ['ooomni studio                  start it, if it is not open yet', 'ooomni studio <subcommand>'],
-    notes: ['It keeps running after the terminal closes, and opens again if it crashes.', 'Only this computer can open it.', 'Needs `npm install` and `npm run build` once in the program folder.'],
+    usage: ['ooomni studio                  start it if needed, and open it in the browser', 'ooomni studio <subcommand>'],
+    notes: ['No content folder yet? The page asks the user to pick one, then shows how to add the browser extension.', 'It keeps running after the terminal closes, and opens again if it crashes.', 'Only this computer can open it.', 'Needs `npm install` and `npm run build` once in the program folder.'],
     examples: ['ooomni studio', 'ooomni studio restart'],
     subs: {
-      start: { summary: 'Same as without a subcommand', risk: 'write', usage: ['ooomni studio start'], examples: ['ooomni studio start'] },
+      open: { summary: 'Same as without a subcommand', risk: 'write', usage: ['ooomni studio open'], examples: ['ooomni studio open'] },
+      start: { summary: 'Start it without opening the browser', risk: 'write', usage: ['ooomni studio start'], examples: ['ooomni studio start'] },
       stop: { summary: 'Close it', risk: 'write', usage: ['ooomni studio stop'], examples: ['ooomni studio stop'] },
       restart: { summary: 'Close and open it: after the program changed, or to use another content folder', risk: 'write', usage: ['ooomni studio restart'], examples: ['ooomni studio restart'] },
       status: { summary: 'Is it open, and where its log is', risk: 'read', usage: ['ooomni studio status'], examples: ['ooomni studio status'] },

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ooomni",
-  "version": "0.12.2",
+  "version": "0.13.0",
   "description": "把想学的帖子抓进 Ooomni 参考库：作者、正文、数据、图片和视频，按平台分开看。同时负责把 Studio 里的作品填进各平台的发布页（由你确认发布），以及只读同步自己的作品数据。不采集 Cookie。",
   "icons": {
     "16": "icons/icon-16.png",

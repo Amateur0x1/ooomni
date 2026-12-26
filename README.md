@@ -27,10 +27,9 @@ Ooomni 想把这条路接起来：
 2. 检查有没有 Git 和 Node.js 20 或更新的版本（npm 会跟 Node.js 一起装好）。缺什么先告诉我，我同意了再装。
 3. 问我程序放在哪个文件夹，默认是用户目录下的 ooomni，然后用 git clone 下载到那里。
 4. 在程序文件夹里依次运行 npm install、npm run build、npm link。我在国内的话，npm install 后面加上 --registry=https://registry.npmmirror.com，只对这一次生效，不要改我电脑上的 npm 设置。不要用 sudo，遇到权限问题先跟我说。
-5. 问我内容想放在哪个文件夹，要和程序分开，然后运行 ooomni init <那个文件夹>。已有的文件不要改动或删除。
-6. 问我的账号叫什么，运行 ooomni account add <英文名> "<名字>"。再运行 ooomni studio（它会自己留在后台），告诉我在浏览器里打开哪个网址。
-7. 教我安装浏览器插件：打开 chrome://extensions，开启「开发者模式」，点「加载已解压的扩展程序」，选程序文件夹里的 extension。这一步由我来点。
-8. 最后运行 ooomni doctor 和 ooomni status，确认能用，再告诉我第一步可以做什么。
+5. 运行 ooomni studio。它会留在后台，并在浏览器里打开网页。
+6. 告诉我接下来在网页里做三件事：选放内容的文件夹、装浏览器插件、新建账号。这些由我来点，我卡住了你再帮我。
+7. 等我说好了，再运行 ooomni doctor 和 ooomni status，确认能用，再告诉我第一步可以做什么。
 ```
 
 ### 需要准备什么
@@ -54,10 +53,10 @@ cd ooomni
 npm install
 npm run build
 npm link
-ooomni init ~/my-content
-ooomni account add kitchen "周末厨房"
 ooomni studio
 ```
+
+最后一条会在浏览器里打开网页，跟着它选放内容的文件夹、装插件、新建账号就行。想全用命令做，就先运行 `ooomni init <文件夹>` 和 `ooomni account add <英文名> "<名字>"`。
 
 `ooomni studio` 开好以后一直在后台运行，关掉终端也没事，网址是 http://127.0.0.1:24900。停掉用 `ooomni studio stop`，想开机自动打开用 `ooomni studio autostart on`（macOS）。
 
@@ -129,6 +128,13 @@ AI 从 `ooomni status` 开始就行，每一层都有 `--help`。
 - **参考**：别人的好作品，和它好在哪。
 - **素材**：能反复用的音效、音乐、图片、视频。
 - **Skills**：一类作品的完整做法，就是一份 `SKILL.md`。做得好的作品，可以沉淀成新的 skill。
+
+## 东西都存在哪
+
+- **内容文件夹**（你自己选的）：作品、排期、参考、素材、数据、记账，全在里面。备份、搬家只管它就行。
+- **`~/.config/ooomni/`**：只记着内容文件夹在哪，还有后台的运行记录。
+- **浏览器里**：侧边栏开没开这类界面习惯，和插件最近一次同步的数据副本。删掉不影响内容。
+- **开了开机自动打开的话**：`~/Library/LaunchAgents/` 里多一个启动文件，`ooomni studio autostart off` 会删掉它。
 
 ## 几条原则
 

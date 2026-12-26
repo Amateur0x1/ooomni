@@ -5,14 +5,17 @@ import assert from 'node:assert/strict'
 const KEY = 'omni_analytics_latest_v1'
 const store = { [KEY]: { platforms: { wechat: { sourceUrl: 'https://mp.weixin.qq.com/a?token=OLD' } } } }
 const area = { get: async (k) => (typeof k === 'string' ? { [k]: store[k] } : {}), set: async (o) => void Object.assign(store, o), remove: async () => {} }
+let installed
+const injected = []
 const listeners = []
 const ev = { addListener() {}, removeListener() {}, hasListener: () => false }
 const tab = { id: 9, status: 'complete', url: 'https://creator.xiaohongshu.com/publish/publish?source=official' }
 const log = []
 globalThis.chrome = {
-  runtime: { id: 't', onMessage: { addListener: (f) => listeners.push(f) }, onConnect: ev, sendMessage: async () => {}, getPlatformInfo() {} },
+  runtime: { id: 't', onInstalled: { addListener: (f) => (installed = f) }, onMessage: { addListener: (f) => listeners.push(f) }, onConnect: ev, sendMessage: async () => {}, getPlatformInfo() {} },
   storage: { local: area, session: { get: async () => ({}), set: async () => {} } },
   webRequest: { onResponseStarted: ev },
+  scripting: { executeScript: async (o) => injected.push(o) },
   permissions: { onAdded: ev },
   declarativeNetRequest: { updateSessionRules: async () => {} },
   tabs: {
@@ -56,4 +59,10 @@ test('平台页面不能自己发起数据同步，没选账号也不行', async
   assert.equal((await send({ type: 'START_POST_SYNC', payload: post }, { url: tab.url, tab })).ok, false)
   assert.equal((await send({ type: 'START_ANALYTICS_SYNC', payload: { projectId: 'a' } }, { url: tab.url, tab })).ok, false)
   assert.match((await send({ type: 'START_ANALYTICS_SYNC', payload: {} }, { url: 'chrome-extension://t/panel.html' })).error, /账号/)
+})
+
+test('装好时，已经开着的 Studio 页面不用刷新就能连上', async () => {
+  chrome.tabs.query = async ({ url }) => (url.every((u) => /^http:\/\/(127\.0\.0\.1|localhost):24900\/\*$/.test(u)) ? [{ id: 3 }] : [])
+  await installed()
+  assert.deepEqual(injected, [{ target: { tabId: 3 }, files: ['content-studio.js'] }])
 })

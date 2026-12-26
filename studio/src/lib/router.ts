@@ -20,6 +20,7 @@ export type StudioRoute =
   | { view: 'topics'; projectId: string; topic: string | null } // topic 是正在写的那条
   | { view: 'finance'; projectId: string }
   | { view: 'connectors'; projectId: string }
+  | { view: 'extension' } // 浏览器插件：安装和更新
   | { view: 'research'; projectId: string; file: string | null } // file 是打开的报告
   | {
       view: 'references'
@@ -56,6 +57,7 @@ export function parseRoute(pathname: string, search: string): StudioRoute {
   if (segments[0] === 'topics' && segments[1]) return { view: 'topics', projectId: segments[1], topic: segments[2] || null }
   if (segments[0] === 'connectors' && segments[1]) return { view: 'connectors', projectId: segments[1] }
   if (segments[0] === 'finance' && segments[1]) return { view: 'finance', projectId: segments[1] }
+  if (segments[0] === 'extension') return { view: 'extension' }
   if (segments[0] === 'skills') return { view: 'skills', skill: segments[1] || null, owner: params.get('account') || null }
 
   if (segments[0] === 'references') {
