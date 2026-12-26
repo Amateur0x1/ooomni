@@ -301,7 +301,7 @@ await writing
 await send('Extensions.uninstall', { id: extension }, null).catch(() => {})
 if (problems.length) throw new Error(`页面报错了：\n${problems.join('\n')}`)
 
-// ---- 合成：浏览器只在画面变化时给一帧，按时间补满 ----
+// ---- 合成：浏览器只在画面变化时给一帧，按时间补满；开头 0.2 秒是黑的，剪掉 ----
 const list = shots.map((s, i) => `file '${s.file}'\nduration ${Math.max(0.001, (shots[i + 1]?.at ?? end) - s.at).toFixed(4)}`)
 fs.writeFileSync(path.join(tmp, 'list.txt'), `${list.join('\n')}\nfile '${shots.at(-1).file}'\n`)
 fs.mkdirSync(OUT, { recursive: true })
@@ -310,7 +310,7 @@ const ffmpeg = (...args) => {
   if (r.status !== 0) throw new Error(`ffmpeg：${r.stderr || r.error}`)
 }
 const mp4 = path.join(OUT, 'demo.mp4')
-ffmpeg('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-vf', 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0c0a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4)
+ffmpeg('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-ss', '0.2', '-vf', 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0c0a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4)
 const gif = path.join(OUT, 'demo.gif')
 ffmpeg('-i', mp4, '-vf', 'fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', gif)
 const from = shots[0].at
