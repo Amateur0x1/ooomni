@@ -14,6 +14,52 @@ Ooomni 想把这条路接起来：
 
 **参考 → 草稿 → 成片 → 发布 → 数据 → 下一条**
 
+## 怎么用
+
+> 代码放上来之后，下面的步骤才能用。现在可以先点 Watch 等更新。
+
+**不用懂编程。** 把下面这段话整个复制，发给能在你电脑上运行命令的 AI（比如 Claude Code、Codex），它会一步步带你装好：
+
+```text
+帮我在这台电脑上安装 Ooomni，项目地址：https://github.com/Amateur0x1/ooomni
+
+我可能不懂编程，请用大白话告诉我每一步在做什么。出错了先解释原因，再处理。
+
+1. 先读仓库的 README。如果仓库里还没有 package.json，说明代码还没放出来，直接告诉我，不要继续。
+2. 检查有没有 Git 和 Node.js 20 或更新的版本（npm 会跟 Node.js 一起装好）。缺什么先告诉我，我同意了再装。
+3. 问我程序放在哪个文件夹，默认是用户目录下的 ooomni，然后用 git clone 下载到那里。
+4. 在程序文件夹里依次运行 npm install、npm run build、npm link。不要用 sudo，遇到权限问题先跟我说。
+5. 问我内容想放在哪个文件夹，要和程序分开，然后运行 ooomni init <那个文件夹>。已有的文件不要改动或删除。
+6. 运行 ooomni studio，告诉我在浏览器里打开哪个网址。
+7. 教我安装浏览器插件：打开 chrome://extensions，开启「开发者模式」，点「加载已解压的扩展程序」，选程序文件夹里的 extension。这一步由我来点。
+8. 最后运行 ooomni status，确认能用，再告诉我第一步可以做什么。
+```
+
+### 需要准备什么
+
+| | 用来做什么 |
+|---|---|
+| [Node.js](https://nodejs.org/zh-cn) 20 或更新 | 运行 Ooomni。选网站上的 LTS 版本，npm 已经包含在里面 |
+| [Git](https://git-scm.com/downloads) | 下载和更新程序 |
+| Chrome 浏览器 | 打开 Studio，安装插件 |
+| 一个能运行命令的 AI | 帮你安装，也帮你做内容 |
+
+Studio 是一个 React 网页，只在你自己的电脑上运行。你不需要会 React，平时在浏览器里打开就行。
+
+### 自己动手装
+
+```bash
+git clone https://github.com/Amateur0x1/ooomni.git
+cd ooomni
+npm install
+npm run build
+npm link
+ooomni init ~/my-content
+ooomni studio
+```
+
+目前主要在 macOS 上使用，Windows 和 Linux 还没有完整测试。
+
 ## 三个部分
 
 | | 给谁用 | 做什么 |
