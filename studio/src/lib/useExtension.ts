@@ -19,7 +19,7 @@ export function useExtension(): ExtensionState {
       const status = installed ? (EXTENSION_VERSION && version !== EXTENSION_VERSION ? 'old' : 'ready') : 'missing'
       // 刚打开页面时插件可能还没醒，一次没回应不算没装
       if (installed || misses > 1) setState((s) => (s.status === status && s.version === version ? s : { status, version }))
-      timer = window.setTimeout(check, status === 'ready' ? 15_000 : 2000)
+      timer = window.setTimeout(check, status === 'ready' ? 15_000 : misses === 1 ? 200 : 2000)
     }
     void check()
     return () => {
