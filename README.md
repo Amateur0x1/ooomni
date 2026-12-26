@@ -4,6 +4,10 @@
 
 *A local-first content studio for one person: AI does the work, you make the calls.*
 
+[![Ooomni 演示：选文件夹、装插件、新建账号、记灵感、写稿、排期、看数据](docs/demo.gif)](docs/demo.mp4)
+
+<sub>点画面看高清视频（53 秒，没有声音）。账号和数据都是演示用的，AI 对话是示意。</sub>
+
 > 🌱 第一版，还在快速变化。更新前先备份你的内容文件夹。
 
 ## 为什么做
@@ -158,7 +162,7 @@ npm run typecheck    # 检查类型
 npm run build        # 打包 Studio 网页
 ```
 
-`src/` 是命令行，`studio/` 是工作台（`*.mjs` 是后台，`src/` 是网页），`extension/` 是浏览器插件。
+`src/` 是命令行，`studio/` 是工作台（`*.mjs` 是后台，`src/` 是网页），`extension/` 是浏览器插件，`demo/` 是录演示视频的脚本（`node demo/record.mjs`，在 Mac 上用，需要 Chrome 和 ffmpeg）。
 
 想法和建议欢迎开 issue。
 
