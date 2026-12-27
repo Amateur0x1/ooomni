@@ -38,7 +38,7 @@ function row(choice, index, list) {
   } else {
     const text = document.createElement('span')
     text.className = 'catch-name'
-    text.textContent = `${choice.playing ? '▶ ' : ''}${choice.label}${choice.name ? ` · ${choice.name}` : ''}`
+    text.textContent = `${choice.playing ? '当前播放 · ' : ''}${choice.label}${choice.name ? ` · ${choice.name}` : ''}`
     text.title = choice.parts.map((p) => p.url).join('\n')
     const meta = document.createElement('span')
     meta.className = 'catch-size'
@@ -129,6 +129,14 @@ async function refresh() {
   }
   shownUrl = list.page.url
   state = list
+  if (list.page.notPost) {
+    show('catchBody', false)
+    if (!running) {
+      const name = NAMES[list.page.platform] || list.page.source || '当前平台'
+      note(`正在浏览 ${name} 列表页。点开一条具体的帖子或视频，就能自动提取它的标题、作者、正文、数据和配图/视频。`)
+    }
+    return
+  }
   show('catchBody', true)
   // 站内跳转时标题会晚一点才换，没手动改过就跟着更新
   if (!same || $('catchTitle').value === shownTitle) $('catchTitle').value = list.page.title
@@ -142,7 +150,9 @@ async function refresh() {
   else if (list.already) note(`这条已经抓过：${list.already}。再抓会另存一份。`)
   else if (!list.media.length && list.page.hasVideo) note('还没抓到视频。刷新网页、播放几秒，再点「重新读取」。')
   else if (list.page.list) note('勾上想要的图，会存成一条参考。点开单张图再抓，能抓到大图和说明。')
-  else if (list.media.length > 1) note('▶ 是正在看的。画面和声音分开的，把两条都勾上，会自动合并。')
+  else if (list.media.length > 1 && list.media.some((c) => c.kind === 'audio')) note('有画面和声音分开的文件，把两条都勾上会自动合并。')
+  else if (list.media.length > 1) note('已默认勾选一条视频；如果页面里有多个视频片段，可按需勾选。')
+  else note('')
   updateButton()
 }
 
