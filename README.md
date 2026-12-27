@@ -4,9 +4,9 @@
 
 *A local-first content studio for one person: AI does the work, you make the calls.*
 
-[![Ooomni 演示：选文件夹、装插件、新建账号、记灵感、写稿、排期、看数据](docs/demo.gif)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/demo.mp4)
+[![Ooomni 宣发片：你说一句，接上你自己的 AI，找参考、用素材、先猜流量、填好七个平台，最后一下你来](docs/promo.webp)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/promo.mp4)
 
-<sub>点画面看高清视频（55 秒，没有声音）。账号和数据都是演示用的，AI 对话是示意。</sub>
+<sub>点画面看完整视频（46 秒，有声音）。数字和参考卡片是示意；各家图标归各自公司所有，和本项目没有合作关系。</sub>
 
 > 🌱 第一版，还在快速变化。更新前先备份你的内容文件夹。
 
@@ -19,6 +19,10 @@ Ooomni 想把这条路接起来：
 **参考 → 草稿 → 成片 → 发布 → 数据 → 下一条**
 
 ## 怎么用
+
+[![Ooomni 演示：选文件夹、装插件、新建账号、记灵感、写稿、排期、看数据](docs/demo.gif)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/demo.mp4)
+
+<sub>从安装到看数据的操作演示，点画面看高清视频（55 秒，没有声音）。账号和数据都是演示用的，AI 对话是示意。</sub>
 
 **不用懂编程。** 把下面这段话整个复制，发给能在你电脑上运行命令的 AI（比如 Claude Code、Codex），它会一步步带你装好：
 
