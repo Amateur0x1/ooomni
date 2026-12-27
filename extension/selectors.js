@@ -242,7 +242,28 @@ export const DEFAULT_PLATFORM_SELECTORS = {
       '.mention-suggest-mount-dom [class*="tag-hash"]',
       '.mention-suggest-mount-dom [class*="tag-"]',
     ],
+    // 封面弹窗有「设置竖封面 (3:4)」「设置横封面 (4:3)」两个步骤；
+    // 左侧「AI封面 -> 生成参考图」也有一个 semi-upload-hidden-input，必须限定在 selectArea- 内
+    coverTriggerSelectors: [
+      '[class*="coverControl-"] [class*="cover-"]',
+    ],
     coverTriggerTexts: ['选择封面', '编辑封面', '设置封面', '更换封面'],
+    coverModalSelectors: [
+      '.dy-creator-content-modal-content',
+      '[role="dialog"]',
+    ],
+    coverFileInput: [
+      '[role="dialog"] [class*="selectArea-"] input.semi-upload-hidden-input',
+      '[role="dialog"] [class*="selectArea-"] input[type="file"][accept*="image"]',
+      '[role="dialog"] [class*="selectArea-"] input[type="file"]',
+    ],
+    coverDualSteps: {
+      stepSelector: '[class*="step-"]',
+      activeClassPart: 'step-active',
+      verticalText: '设置竖封面',
+      horizontalText: '设置横封面',
+      inputSelector: '[class*="selectArea-"] input.semi-upload-hidden-input, [class*="selectArea-"] input[type="file"]',
+    },
     coverUploadTabTexts: ['上传封面', '本地上传'],
     coverConfirmTexts: ['完成', '确定', '确认'],
     // 元信息：定时发布 / 谁可以看 / 保存权限（Chrome DevTools 实测）

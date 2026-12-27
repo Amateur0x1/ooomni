@@ -30,7 +30,7 @@ export interface XhsPublishPayload {
   bodyHtml?: string
   hashtags?: string[]
   coverFile?: XhsPublishFile | null
-  coverFileLandscape?: XhsPublishFile | null // bilibili 首页推荐封面 4:3
+  coverFileLandscape?: XhsPublishFile | null // bilibili 首页推荐 / 抖音横版封面 4:3
   meta?: PublishMeta
   files: XhsPublishFile[]
   projectId: string
