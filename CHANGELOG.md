@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.9](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.8...ooomni-v0.1.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* detach stale content-studio listener when extension reloads ([256ed84](https://github.com/Amateur0x1/ooomni/commit/256ed849bffd1219121c19331e362abe1399255f))
+* 修复刷新扩展后旧 Studio 页面触发 Extension context invalidated 报错 ([8f541bf](https://github.com/Amateur0x1/ooomni/commit/8f541bf25273c015fceb77b137b394115c6e8e1f))
+
 ## [0.1.8](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.7...ooomni-v0.1.8) (2026-12-27)
 
 
