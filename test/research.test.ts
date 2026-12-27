@@ -1,4 +1,4 @@
-import test from 'node:test'
+import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -29,7 +29,7 @@ test('列出调研，原始数据分开，只能读列出来的', () => {
 
 test('改参考归哪些账号：别的内容不动，乱写的不收', () => {
   setReferenceAccounts(refs, media, 'r1', ['b'])
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(refs, 'r1/meta.json'))), { title: 't', projects: ['通用', 'b'] })
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(refs, 'r1/meta.json'), 'utf8')), { title: 't', projects: ['通用', 'b'] })
   assert.throws(() => setReferenceAccounts(refs, media, '../media', ['a']))
   assert.throws(() => setReferenceAccounts(refs, media, '.', ['a']))
   assert.throws(() => setReferenceAccounts(refs, media, 'r1', ['nope']))

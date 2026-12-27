@@ -39,12 +39,14 @@
   },
   "scripts": {
     "build": "vite build studio",
-    "typecheck": "tsc -p studio --noUnusedLocals",
-    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p studio --noUnusedLocals && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "prepack": "npm run build"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
@@ -56,6 +58,7 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
-    "vite": "^6.1.0"
+    "vite": "^6.1.0",
+    "vitest": "^4.1.12"
   }
 }

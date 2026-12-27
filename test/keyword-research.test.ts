@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest'
 import assert from 'node:assert/strict';
 import { analyzeResearch } from '../src/research/analyze.mjs';
 import { renderHtmlReport } from '../src/research/render-html.mjs';

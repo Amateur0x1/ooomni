@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ test('every page says what it is, its risk and its usage', () => {
 });
 
 test('a group that has a [write] subcommand is [write] itself', () => {
-  for (const { names, node } of pages()) if (node.subs && Object.values(node.subs).some((n) => n.risk === 'write')) assert.equal(node.risk, 'write', names.join(' '));
+  for (const { names, node } of pages()) if (node.subs && Object.values(node.subs).some((n: any) => n.risk === 'write')) assert.equal(node.risk, 'write', names.join(' '));
 });
 
 test('the options on a page are the ones the command takes', async () => {
@@ -45,7 +45,7 @@ test('the options on a page are the ones the command takes', async () => {
     assert.deepEqual(Object.keys(ALLOWED).sort(), Object.keys(HELP[name].subs).sort());
     for (const [sub, allowed] of Object.entries(ALLOWED)) {
       const written = (HELP[name].subs[sub].options || []).flatMap(([flag]) => [...flag.matchAll(/--([a-z-]+)/g)].map((m) => m[1]));
-      assert.deepEqual([...new Set(written)].sort(), [...allowed].sort(), `${name} ${sub}`);
+      assert.deepEqual([...new Set(written)].sort(), [...(allowed as Iterable<string>)].sort(), `${name} ${sub}`);
     }
   }
 });

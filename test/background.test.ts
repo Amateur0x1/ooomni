@@ -1,5 +1,5 @@
 // 插件后台：旧的 token 会清掉；发布前先开许可；别的网页不能发起发布。
-import test from 'node:test'
+import { test } from 'vitest'
 import assert from 'node:assert/strict'
 
 const KEY = 'omni_analytics_latest_v1'
@@ -33,7 +33,7 @@ globalThis.fetch = async (url, opts) => {
   return new Response('{}')
 }
 await import('../extension/background.js')
-const send = (msg, sender) => new Promise((resolve) => listeners.forEach((f) => f(msg, sender, resolve)))
+const send = (msg: any, sender: any): Promise<any> => new Promise((resolve) => listeners.forEach((f) => f(msg, sender, resolve)))
 const url = 'http://127.0.0.1:24900/media/a.mp4'
 const start = { type: 'START_PUBLISH', payload: { platform: 'xhs', files: [{ url, name: 'a.mp4' }], coverFile: { url: `${url}.jpg`, name: 'c.jpg' } } }
 
@@ -62,7 +62,7 @@ test('平台页面不能自己发起数据同步，没选账号也不行', async
 })
 
 test('装好时，已经开着的 Studio 页面不用刷新就能连上', async () => {
-  chrome.tabs.query = async ({ url }) => (url.every((u) => /^http:\/\/(127\.0\.0\.1|localhost):24900\/\*$/.test(u)) ? [{ id: 3 }] : [])
+  ;(globalThis as any).chrome.tabs.query = async ({ url }: any) => (url.every((u: string) => /^http:\/\/(127\.0\.0\.1|localhost):24900\/\*$/.test(u)) ? [{ id: 3 }] : [])
   await installed()
   assert.deepEqual(injected, [{ target: { tabId: 3 }, files: ['content-studio.js'] }])
 })

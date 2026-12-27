@@ -1,4 +1,4 @@
-import { test, after } from 'node:test'
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -6,7 +6,7 @@ import path from 'node:path'
 import { createPosts } from '../studio/newpost.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-newpost-'))
-after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }))
 let n = 0
 function setup(items = [], posts = []) {
   const id = `a${n++}`

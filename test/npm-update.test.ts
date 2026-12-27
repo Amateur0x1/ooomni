@@ -1,4 +1,4 @@
-import { after, test } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 // 装在 node_modules 里的一份，和一个假的 npm：不连网，也不碰真的全局文件夹
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-npm-')));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const source = fileURLToPath(new URL('..', import.meta.url));
 const root = path.join(tmp, 'lib/node_modules');
 const mine = path.join(root, 'ooomni');

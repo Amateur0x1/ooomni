@@ -1,5 +1,5 @@
 // 新用户第一次打开：没有内容文件夹也能打开网页，在网页里选好，原地换成 Studio。
-import test, { after, before } from 'node:test'
+import { test, beforeAll, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -11,11 +11,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-setup-')))
 const PORT = 21000 + (process.pid % 20000)
 const URL_ = `http://127.0.0.1:${PORT}`
-const env = { ...process.env, HOME: tmp, USERPROFILE: tmp, XDG_CONFIG_HOME: '', PORT: String(PORT) }
+const env: NodeJS.ProcessEnv = { ...process.env, HOME: tmp, USERPROFILE: tmp, XDG_CONFIG_HOME: '', PORT: String(PORT) }
 delete env.OOOMNI_HOME
 let child
 
-const get = (p, opts) => fetch(URL_ + p, opts).then(async (r) => ({ status: r.status, data: await r.json() }))
+const get = (p: string, opts?: RequestInit) => fetch(URL_ + p, opts).then(async (r) => ({ status: r.status, data: await r.json() }))
 const choose = (dir, headers = {}) => get('/api/setup', { method: 'POST', headers, body: JSON.stringify({ path: dir }) })
 const until = async (ok) => {
   for (let i = 0; i < 80; i++) {
@@ -26,13 +26,13 @@ const until = async (ok) => {
   throw new Error('等不到')
 }
 
-before(async () => {
+beforeAll(async () => {
   fs.mkdirSync(path.join(tmp, 'old/drafts'), { recursive: true })
   fs.writeFileSync(path.join(tmp, 'old/AGENTS.md'), '我自己写的')
   child = spawn(process.execPath, [path.join(ROOT, 'bin/ooomni.mjs'), 'studio', 'run'], { cwd: tmp, env, stdio: 'ignore' })
   await until((d) => d.setup)
 })
-after(() => {
+afterAll(() => {
   child?.kill()
   fs.rmSync(tmp, { recursive: true, force: true })
 })
