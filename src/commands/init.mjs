@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { listPlaces } from '../agents.mjs';
 import { bindHome } from '../bind.mjs';
 import { printPage } from '../help.mjs';
+import { installed } from '../starter.mjs';
 import { CMD, findHome, short } from '../workspace.mjs';
 import { installSkill } from './skill.mjs';
 
@@ -36,6 +37,7 @@ export async function runInit(args) {
   if (waiting.length) console.log(`已经有 ${waiting.join('、')}，没有改动。建议自己加一行：做内容相关的事，先运行 \`${CMD} status\``);
   console.log(`平时在别的文件夹里打开 AI 的话，把这行加进那里的 AGENTS.md 或 CLAUDE.md：做内容相关的事，先读 ${short(dir)}/AGENTS.md`);
   await offerSkill();
+  if (!installed(dir)) console.log(`\n想要现成的音效、配乐和做视频的 Skill，问过用户再运行：${CMD} starter`);
   console.log(`\n下一步：${CMD} account add <id> "<名字>"，再运行 ${CMD} studio`);
   if (process.env.OOOMNI_HOME && path.resolve(process.env.OOOMNI_HOME) !== dir) console.log(`注意：环境变量 OOOMNI_HOME 指着 ${process.env.OOOMNI_HOME}，它会优先生效`);
 }

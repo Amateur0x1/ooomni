@@ -15,6 +15,7 @@ import { scanSkills, setSkillOwner } from './skills.mjs'
 import { CATEGORIES, createLedger } from '../src/finance/ledger.mjs' // 和 ooomni finance 用同一套规则
 import { createForecasts } from '../src/forecast/forecast.mjs' // 和 ooomni forecast 用同一套规则
 import { CMD, home, short, skillRoots as findSkillRoots } from '../src/workspace.mjs'
+import { installStarter } from '../src/starter.mjs' // 和 ooomni starter 是同一套做法
 import { createPosts } from './newpost.mjs'
 import { createPostMatcher } from './match.mjs'
 import { countWorkFiles, createWorkFiles } from './workfiles.mjs'
@@ -352,6 +353,7 @@ function extractDraftMeta(draftText, fallbackId) {
 
 // Tags come from the asset catalog (catalog.json, written by `ooomni assets`), never from file names.
 const CATALOG = path.join(OMNI_ROOT, 'catalog.json')
+let starting = null // 正在装上手包：点两次也只装一次
 
 function readCatalog() {
   const cat = safeReadJson(CATALOG)
@@ -926,6 +928,15 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ error: String(err?.message || err) }))
       }
     })
+    return
+  }
+
+  if (req.method === 'POST' && pathname === '/api/starter') {
+    starting ??= installStarter().finally(() => { starting = null })
+    starting.then(
+      (r) => { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(r)) },
+      (err) => { res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify({ error: String(err?.message || err) })) },
+    )
     return
   }
 

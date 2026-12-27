@@ -47,6 +47,7 @@ import { Markdown } from '@/components/Markdown'
 import { useLive } from '@/lib/live'
 import { useSyncJobs } from '@/lib/syncJobs'
 import { Dashboard } from '@/components/Dashboard'
+import { StarterButton } from '@/components/StarterButton'
 import { SkillsPage, type SkillItem } from '@/components/SkillsPage'
 import { OwnerSelect } from '@/components/OwnerSelect'
 import { AppSidebar, titleWithoutId, type SidebarView } from '@/components/AppSidebar'
@@ -694,6 +695,7 @@ export default function App() {
             active={route.skill}
             onOpen={(name, owner = route.owner) => navigate(buildSkillsPath(name, owner))}
             onAssign={assignSkill}
+            onStarter={() => void loadData()}
           />
         ) : route.view === 'create' ? (
           account && <AccountHome
@@ -994,6 +996,7 @@ export default function App() {
                     : assetTab === 'image' || assetTab === 'video'
                       ? `还没有${assetTab === 'image' ? '图片' : '视频'}。放进 ${HOME}/${assetTab}s/，再点左下角「刷新内容」。`
                       : '这里还没有素材。'}
+                  {catItems.length === 0 && !assetOwner && (assetTab === 'sfx' || assetTab === 'bgm') && <StarterButton onDone={() => void loadData()} />}
                 </Card>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

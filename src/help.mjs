@@ -432,6 +432,19 @@ export const HELP = {
   data: DATA,
   forecast: FORECAST,
   finance: FINANCE,
+  starter: {
+    summary: 'Starter pack: sounds that may be used commercially, and skills that make a first video',
+    risk: 'write',
+    when: ['A new content folder is still empty, or the user asks for the starter pack (上手包, 新手包) or its newest version.'],
+    usage: ['ooomni starter [--check] [--from <path>]'],
+    options: [['--check', 'only say what would be added or updated'], ['--from <path>', 'use a folder or .tgz instead of downloading']],
+    notes: [
+      'Downloads ooomni-starter from npm (a few MB) into the content folder: audio/, skills/, and their tags in catalog.json. Ask the user first.',
+      'Run it again to update. What the user changed is left alone, and what they deleted does not come back.',
+    ],
+    examples: ['ooomni starter --check', 'ooomni starter'],
+    next: ['ooomni skill show quick-film', 'Offer to make a first short film with it.'],
+  },
   update: {
     summary: 'Get the newest version (from npm, or from GitHub for a git clone)',
     risk: 'write',
