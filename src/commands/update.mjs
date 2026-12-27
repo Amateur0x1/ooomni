@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { refreshSkill } from '../agents.mjs';
 import { studio } from './studio.mjs';
 import { CMD, PROGRAM, short } from '../workspace.mjs';
 
@@ -50,6 +51,7 @@ export async function runUpdate(args) {
   fs.renameSync(next, dist);
 
   console.log('\n更新好了。');
+  for (const p of refreshSkill()) console.log(`- 给 ${p.name} 的说明也更新了`);
   if (changed.some((f) => f.startsWith('src/') || /^studio\/[^/]+\.mjs$/.test(f))) {
     if (!studio().running()) console.log(`- Studio 要是开在某个终端里，停掉再运行一次 ${CMD} studio`);
     // A new process, so that it runs the new code

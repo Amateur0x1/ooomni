@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { listPlaces } from '../agents.mjs';
 import { studio } from './studio.mjs';
 import { CMD, findHome, PROGRAM, short } from '../workspace.mjs';
 
@@ -28,6 +29,8 @@ export async function runDoctor() {
   say(py ? true : null, 'Python 3', py || `没有。只有 ${CMD} assets 要用`);
   const ff = version('ffmpeg', '-version');
   say(ff ? true : null, 'ffmpeg', ff || '没有。只有收藏画面和声音分开的视频时要用');
+  const TEXT = { missing: `还不认识 Ooomni，运行 ${CMD} skill install`, old: `说明是旧的，运行 ${CMD} skill install`, other: '有别的同名 Skill' };
+  for (const p of listPlaces().filter((x) => x.used)) say(!TEXT[p.state] || null, p.name, TEXT[p.state] || '会用 Ooomni');
   console.log(`\n浏览器插件：装没装、怎么装，看 ${service.url}/extension（文件夹：${path.join(PROGRAM, 'extension')}）`);
   if (bad) process.exitCode = 1;
 }
