@@ -84,7 +84,14 @@ export function classify(details) {
   if (bili) {
     item.group = bili[1]
     item.kind = /^302\d\d$/.test(bili[2]) ? 'audio' : 'video'
-  } else if (/media-audio/.test(url.pathname)) item.kind = 'audio'
+  } else if (/media-audio/.test(url.pathname)) {
+    item.kind = 'audio'
+  }
+  // 小红书等平台音画分离流共享长十六进制前缀（如 01eb30e9f41ef15601037001a2b7...）
+  if (!item.group) {
+    const fileStem = (url.pathname.split('/').pop() || '').match(/^([0-9a-f]{20,})/i)
+    if (fileStem) item.group = `hex:${fileStem[1].slice(0, 24)}`
+  }
   return item
 }
 
@@ -153,7 +160,11 @@ export function readPage() {
     const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)
     return w > 0 && h > 0 ? w * h : 0
   }
-  const video = [...document.querySelectorAll('video')].sort((a, b) => shown(b) - shown(a))[0]
+  const video =
+    document.querySelector('#noteContainer video, .note-container video') ||
+    [...document.querySelectorAll('video')].sort((a, b) => shown(b) - shown(a))[0]
+  const noteCoverImg = document.querySelector('#noteContainer img.cover, .note-container .media-container img, #noteContainer xg-poster')
+  const notePosterBg = noteCoverImg?.style?.backgroundImage?.match(/url\(["']?([^"')]+)["']?\)/)?.[1] || ''
   const images = [...document.images]
     .filter((i) => i.naturalWidth >= 400 && i.naturalHeight >= 300 && shown(i) > 0)
     .sort((a, b) => shown(b) - shown(a))
@@ -166,7 +177,7 @@ export function readPage() {
     source: metaOf('og:site_name', 'application-name') || location.hostname.replace(/^www\./, ''),
     author: metaOf('author', 'article:author', 'og:video:director'),
     description: metaOf('og:description', 'description').slice(0, 1000),
-    poster: http(video?.poster || '') || http(metaOf('og:image', 'twitter:image')),
+    poster: http(video?.poster || notePosterBg || noteCoverImg?.currentSrc || noteCoverImg?.src || '') || http(metaOf('og:image', 'twitter:image')),
     playing: video ? http(video.currentSrc || video.src) : '',
     hasVideo: Boolean(video),
     images,
@@ -231,19 +242,19 @@ export async function buildChoices(items, page, fetchText) {
       const video = mates.find((x) => x.kind === 'video')
       const audio = mates.find((x) => x.kind === 'audio')
       if (video && audio) {
-        parts.splice(0, 1, { type: 'file', url: video.url, ext: 'm4s' }, { type: 'file', url: audio.url, ext: 'm4a' })
+        parts.splice(0, 1, { type: 'file', url: video.url, ext: video.ext || 'm4s' }, { type: 'file', url: audio.url, ext: audio.ext || 'm4a' })
         kind = 'video'
         label = '视频 + 声音'
-        size = video.size + audio.size
+        size = (video.size || 0) + (audio.size || 0)
       }
     }
     const name = decodeURIComponent(new URL(item.url).pathname.split('/').pop() || '')
     choices.push({ id: item.url, kind, parts, label, size, name, time: item.time, playing: Boolean(page.playing) && bare(page.playing) === bare(item.url) })
   }
-  // 网页直接写在 <video src> 里、开启嗅探之前就加载好的
-  if (page.playing && !choices.some((c) => c.playing)) {
+  // 仅当未嗅探到任何真实视频流、且 <video src> 本身是可下载的视频直链时才兜底展示
+  if (!choices.length && page.playing) {
     const ext = extOf(new URL(page.playing).pathname)
-    if (ext !== 'm3u8') choices.push({ id: page.playing, kind: 'video', parts: [{ type: 'file', url: page.playing, ext: EXTS.video.includes(ext) ? ext : 'mp4' }], label: '视频', time: Date.now(), playing: true })
+    if (EXTS.video.includes(ext)) choices.push({ id: page.playing, kind: 'video', parts: [{ type: 'file', url: page.playing, ext }], label: '视频', time: Date.now(), playing: true })
   }
   choices.sort((a, b) => Number(b.playing || 0) - Number(a.playing || 0) || b.time - a.time)
   const media = choices.slice(0, 20)
@@ -252,17 +263,14 @@ export async function buildChoices(items, page, fetchText) {
   for (const c of media) labelCounts.set(c.label, (labelCounts.get(c.label) || 0) + 1)
   const labelSeen = new Map()
   for (const c of media) {
-    if ((labelCounts.get(c.label) || 0) > 1 && !c.name) {
+    if ((labelCounts.get(c.label) || 0) > 1) {
       const idx = (labelSeen.get(c.label) || 0) + 1
       labelSeen.set(c.label, idx)
       c.label = c.label.replace(/^([^（(]+)/, `$1 ${idx}`)
     }
   }
-  const pick = media.find((c) => c.kind === 'video')
-  if (pick) pick.checked = true
+  // 不替用户自动勾选文件，由用户明确勾选要下载的内容
   const images = page.images.map((i) => ({ id: i.url, kind: 'image', parts: [{ type: 'file', url: i.url }], label: i.width ? `${i.width}×${i.height}` : '图片', thumb: i.url }))
-  // 图文帖子整组都要；普通网页只先勾最大的那张
-  if (!pick && !page.hasVideo && !page.list) images.slice(0, page.platform ? 30 : 1).forEach((i) => (i.checked = true))
   return { media, images }
 }
 
@@ -473,7 +481,8 @@ const handlers = {
         page.date = post.date
         page.stats = post.stats
         page.list = post.list // 一页很多条的，不替人勾
-        if (post.images.length) page.images = post.images.map((url) => page.images.find((i) => i.url === url) || { url })
+        // 已识别到具体帖子时，只保留这条帖子自己的图，绝不把背景推荐流里的图混进来
+        page.images = post.images.map((url) => page.images.find((i) => i.url === url) || { url })
       } else {
         // 已知自媒体平台的首页/推荐流/列表页（尚未点开具体帖子），不把信息流里自动预加载的视频塞给用户
         page.platform = platform
