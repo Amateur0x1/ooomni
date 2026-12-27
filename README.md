@@ -4,7 +4,7 @@
 
 *A local-first content studio for one person: AI does the work, you make the calls.*
 
-[![Ooomni 宣发片：你说一句，接上你自己的 AI，找参考、用素材、先猜流量、填好七个平台，最后一下你来](docs/promo.webp)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/promo.mp4)
+[![Ooomni 宣发片：你说一句，接上你自己的 AI，找参考、用素材、先猜流量、填好七个平台，最后一下你来](docs/promo.webp)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/film.mp4)
 
 <sub>点画面看完整视频（46 秒，有声音）。数字和参考卡片是示意；各家图标归各自公司所有，和本项目没有合作关系。</sub>
 
