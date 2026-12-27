@@ -7,6 +7,19 @@ export interface LinePoint {
   value: number
 }
 
+/** 图表跟着格子变宽变窄 */
+export function useWidth() {
+  const [width, setWidth] = useState(600)
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return
+    setWidth(Math.max(160, el.clientWidth))
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(160, entry.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [measure, width] as const
+}
+
 function niceTicks(min: number, max: number) {
   if (min === max) {
     const pad = Math.max(1, Math.abs(max) * 0.1)
@@ -23,15 +36,8 @@ function niceTicks(min: number, max: number) {
 
 /** 单条折线，横轴按真实时间。悬停或用方向键看每个点。 */
 export function LineChart({ points, label, height = 200, className }: { points: LinePoint[]; label: string; height?: number; className?: string }) {
-  const [width, setWidth] = useState(600)
+  const [measure, width] = useWidth()
   const [active, setActive] = useState<number | null>(null)
-  const measure = useCallback((el: HTMLDivElement | null) => {
-    if (!el) return
-    setWidth(Math.max(160, el.clientWidth))
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(160, entry.contentRect.width)))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
 
   if (points.length < 2) {
     return (
@@ -109,30 +115,5 @@ export function LineChart({ points, label, height = 200, className }: { points: 
         </div>
       )}
     </div>
-  )
-}
-
-/** 横条比大小：一种颜色，名字和数字都直接写出来 */
-export function BarList({ rows, onSelect }: { rows: { id: string; label: string; value: number | null }[]; onSelect: (id: string) => void }) {
-  const max = Math.max(1, ...rows.map((r) => r.value || 0))
-  return (
-    <ul className="space-y-1">
-      {rows.map((r) => (
-        <li key={r.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(r.id)}
-            title={`${r.label}：${r.value == null ? '平台没有给这个数字' : r.value.toLocaleString('zh-CN')}`}
-            className="grid w-full cursor-pointer grid-cols-[4.5rem_1fr_4.5rem] items-center gap-3 rounded-md px-1.5 py-1.5 text-left text-xs hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="truncate text-muted-foreground">{r.label}</span>
-            <span className="h-3.5">
-              {r.value ? <span className="block h-full rounded-r bg-(--primary-ink)" style={{ width: `${Math.max(0.6, (r.value / max) * 100)}%` }} /> : null}
-            </span>
-            <span className="text-right font-medium tabular-nums">{formatNumber(r.value)}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
   )
 }

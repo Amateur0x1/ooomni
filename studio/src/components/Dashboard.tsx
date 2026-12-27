@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Image as ImageIcon, Loader2, Pencil, Plug, RefreshCw } from 'lucide-react'
 import { AccountDialog } from '@/components/AccountDialog'
 import { coverOf, type HomeAccount } from '@/components/AccountHome'
 import { AccountAvatar, titleWithoutId } from '@/components/AppSidebar'
 import { PlatformLogo, PlatformLogos } from '@/components/PlatformLogo'
 import { SyncNotices } from '@/components/ConnectorsPage'
-import { BarList, LineChart } from '@/components/charts'
+import { LineChart } from '@/components/charts'
+import { ColumnChart, hideBroken, PlatformTable, signed, TopPosts } from '@/components/DashboardCharts'
 import { PostDataDialog, type PostGroup } from '@/components/PostDataDialog'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
   formatNumber, formatTime, publishMs, MAIN_METRICS, sumMetric,
-  type MetricKey, type TrendPoint, type WorkItem,
+  type MetricKey, type WorkItem,
 } from '@/lib/analytics'
+import { pointsOf, publishBuckets, totalTrend } from '@/lib/dashboard'
 import { assetFolderLabel, PLATFORMS } from '@/lib/platformAssets'
 import { boundPlatforms, useAnalytics } from '@/lib/useAnalytics'
 import { cancelAnalyticsSync, startPostSync, type ExtensionPlatform } from '@/lib/xhsExtensionBridge'
@@ -37,8 +39,15 @@ function groupPosts(account: HomeAccount, items: WorkItem[]): PostGroup[] {
   return [...groups.values()]
 }
 
-const pointsOf = (trend: TrendPoint[] | undefined, key: MetricKey | 'followers') =>
-  (trend || []).flatMap((p) => (p[key] == null ? [] : [{ at: p.at, value: p[key] as number }]))
+function Panel({ title, note, className, children }: { title: string; note: string; className?: string; children: ReactNode }) {
+  return (
+    <Card className={cn('flex min-w-0 flex-col p-5', className)}>
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <p className="mb-3 mt-0.5 text-xs text-muted-foreground">{note}</p>
+      {children}
+    </Card>
+  )
+}
 
 export function Dashboard({
   account,
@@ -95,14 +104,32 @@ export function Dashboard({
   )
   const opened = groupPosts(account, withData.flatMap((p) => data.platforms[p]?.items || [])).find((g) => g.items.some((i) => `${i.platform}:${i.id}` === openKey))
 
+  const anyChange = [...MAIN_METRICS.map((m) => m.key), 'followers' as const].some((k) => delta(k) != null)
+  const trend = totalTrend(scope.map((p) => pointsOf(data.trends[p], metric)))
+  const published = publishBuckets(items, metric)
+  const top = groups
+    .map((g) => ({ g, value: sumMetric(g.items, metric) }))
+    .filter((x): x is { g: PostGroup; value: number } => Boolean(x.value))
+    .sort((a, b) => b.value - a.value)
+    // 和旁边那格的行数差不多，两格才一样高
+    .slice(0, only ? 5 : Math.min(5, Math.max(3, withData.filter((p) => sumMetric(data.platforms[p]?.items || [], metric) != null).length)))
+    .map(({ g, value }) => ({
+      key: g.key,
+      title: g.title,
+      cover: g.cover,
+      platforms: PLATFORMS.filter((p) => g.items.some((i) => i.platform === p)),
+      value,
+      onOpen: () => setOpenKey(`${g.items[0].platform}:${g.items[0].id}`),
+    }))
+
   const stat = (label: string, value: number | null, change: number | null, key?: MetricKey) => {
     const inner = (
       <>
         <span className="block text-xs text-muted-foreground">{label}</span>
         <span className="mt-1 block text-2xl font-semibold tracking-tight">{formatNumber(value)}</span>
-        <span className="mt-0.5 block h-4 text-[11px] text-muted-foreground">
-          {change == null ? '' : change === 0 ? '和上次一样' : `比上次 ${change > 0 ? '+' : '−'}${formatNumber(Math.abs(change))}`}
-        </span>
+        {anyChange && (
+          <span className="mt-0.5 block h-4 text-[11px] text-muted-foreground">{change == null ? '' : change === 0 ? '和上次一样' : `比上次 ${signed(change)}`}</span>
+        )}
       </>
     )
     const cls = 'rounded-xl border bg-card px-4 py-3 text-left'
@@ -186,40 +213,41 @@ export function Dashboard({
             {stat('粉丝', followers.length ? followers.reduce((a, b) => a + b, 0) : null, delta('followers'))}
           </div>
 
-          {!only ? (
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-              <Card className="p-5">
-                <h2 className="text-sm font-semibold">各平台{metricLabel}</h2>
-                <p className="mb-3 text-xs text-muted-foreground">每个平台最近 40 条作品的合计，点一行看这个平台</p>
-                <BarList
-                  rows={withData
-                    .map((p) => ({ id: p, label: assetFolderLabel(p), value: sumMetric(data.platforms[p]?.items || [], metric) }))
-                    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1))}
-                  onSelect={(id) => setView(id as ExtensionPlatform)}
+          <div className="grid gap-4 lg:grid-cols-2">
+            {!only && (
+              <Panel title={`各平台${metricLabel}`} note="每个平台最近 40 条作品的合计，点一行只看这个平台" className={cn(!top.length && 'lg:col-span-2')}>
+                <PlatformTable
+                  rows={withData.map((p) => ({ id: p, value: sumMetric(data.platforms[p]?.items || [], metric), points: pointsOf(data.trends[p], metric) }))}
+                  onSelect={setView}
                 />
-              </Card>
-              <Card className="p-5">
-                <h2 className="text-sm font-semibold">{metricLabel}变化</h2>
-                <p className="mb-3 text-xs text-muted-foreground">每个平台单独一格，刻度各不相同</p>
-                <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                  {withData.map((p) => (
-                    <div key={p}>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><PlatformLogo platform={p} />{assetFolderLabel(p)}</div>
-                      <LineChart points={pointsOf(data.trends[p], metric)} label={`${assetFolderLabel(p)}${metricLabel}`} height={110} />
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </div>
-          ) : (
-            <Card className="p-5">
-              <h2 className="text-sm font-semibold">{assetFolderLabel(only)}{metricLabel}变化</h2>
-              <p className="mb-3 text-xs text-muted-foreground">
-                最近 40 条作品的合计{data.platforms[only] && `，更新于 ${formatTime(data.platforms[only]!.scrapedAt)}`}
-              </p>
-              <LineChart points={pointsOf(data.trends[only], metric)} label={metricLabel} height={240} />
-            </Card>
-          )}
+              </Panel>
+            )}
+            {top.length > 0 && (
+              <Panel title={`${metricLabel}最多的作品`} note={only ? `${assetFolderLabel(only)}最近 40 条里的前 ${top.length} 名` : '同一条作品在各平台的数字加在一起'} className={cn(only && published.buckets.length < 2 && 'lg:col-span-2')}>
+                <TopPosts posts={top} />
+              </Panel>
+            )}
+            {published.buckets.length > 1 && (
+              <Panel
+                title={`每${published.unit}发布的作品，拿到多少${metricLabel}`}
+                note={`按发布时间分组，是到现在为止的合计${published.undated ? `。有 ${published.undated} 条认不出发布时间，没算进来` : ''}`}
+                // 单独一个平台没有「各平台」那格，这格正好补上；凑不成一对时占满整行
+                className={cn(only ? 'lg:order-first' : trend.length < 2 && 'lg:col-span-2')}
+              >
+                <ColumnChart buckets={published.buckets} label={`每${published.unit}发布的作品的${metricLabel}`} height={only ? Math.max(220, top.length * 60) : 220} />
+              </Panel>
+            )}
+            {trend.length > 1 && (
+              <Panel
+                title={`${only ? assetFolderLabel(only) : '合计'}${metricLabel}变化`}
+                note={only && data.platforms[only] ? `每次同步记一个点，更新于 ${formatTime(data.platforms[only]!.scrapedAt)}` : '每次同步记一个点'}
+                className={cn((only || published.buckets.length < 2) && 'lg:col-span-2')}
+              >
+                <LineChart points={trend} label={metricLabel} height={220} />
+              </Panel>
+            )}
+          </div>
+          {trend.length < 2 && <p className="text-xs text-muted-foreground">再同步一次，这里就会多一张{metricLabel}变化的曲线。</p>}
 
           <section className="space-y-3">
             <div className="flex items-center gap-1">
@@ -238,9 +266,12 @@ export function Dashboard({
                   onClick={() => setOpenKey(`${g.items[0].platform}:${g.items[0].id}`)}
                   className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex aspect-video w-full items-center justify-center overflow-hidden bg-muted/60">
+                  <span className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-muted/60">
                     {g.cover ? (
-                      <img src={g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
+                      <>
+                        <img src={g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hideBroken} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-xl" />
+                        <img src={g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hideBroken} className="relative h-full w-full object-contain" />
+                      </>
                     ) : (
                       <ImageIcon className="h-7 w-7 text-muted-foreground/40" />
                     )}
