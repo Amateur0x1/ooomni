@@ -7,20 +7,43 @@
     window.postMessage({ source: SOURCE_EXT, type, version: VERSION, payload }, window.location.origin)
   }
 
+  function sendToBg(message, onResponse) {
+    if (!chrome.runtime?.id) {
+      window.removeEventListener('message', onPageMessage)
+      return
+    }
+    try {
+      chrome.runtime.sendMessage(message, (resp) => {
+        if (!chrome.runtime?.id) {
+          window.removeEventListener('message', onPageMessage)
+          return
+        }
+        onResponse(resp, chrome.runtime.lastError?.message || null)
+      })
+    } catch {
+      window.removeEventListener('message', onPageMessage)
+    }
+  }
+
   // Announce presence so Ooomni UI immediately knows the extension is installed
   postToPage('OMNI_XHS_READY', { version: VERSION })
 
-  window.addEventListener('message', (event) => {
+  function onPageMessage(event) {
     if (event.source !== window || event.origin !== window.location.origin) return
     const msg = event.data
     if (!msg || msg.source !== SOURCE_PAGE) return
 
+    if (!chrome.runtime?.id) {
+      window.removeEventListener('message', onPageMessage)
+      return
+    }
+
     const { type, requestId, payload } = msg
 
     if (type === 'OMNI_XHS_PING') {
-      chrome.runtime.sendMessage({ type: 'GET_STATUS' }, (resp) => {
-        if (chrome.runtime.lastError) {
-          postToPage('OMNI_XHS_PONG', { requestId, ok: false, error: chrome.runtime.lastError.message })
+      sendToBg({ type: 'GET_STATUS' }, (resp, err) => {
+        if (err) {
+          postToPage('OMNI_XHS_PONG', { requestId, ok: false, error: err })
           return
         }
         postToPage('OMNI_XHS_PONG', {
@@ -34,9 +57,9 @@
     }
 
     if (type === 'OMNI_XHS_START_PUBLISH') {
-      chrome.runtime.sendMessage({ type: 'START_PUBLISH', payload }, (resp) => {
-        if (chrome.runtime.lastError) {
-          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: chrome.runtime.lastError.message })
+      sendToBg({ type: 'START_PUBLISH', payload }, (resp, err) => {
+        if (err) {
+          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: err })
           return
         }
         postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
@@ -45,30 +68,30 @@
     }
 
     if (type === 'OMNI_XHS_RESUME') {
-      chrome.runtime.sendMessage({ type: 'RESUME_AFTER_LOGIN' }, (resp) => {
-        postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
+      sendToBg({ type: 'RESUME_AFTER_LOGIN' }, (resp, err) => {
+        postToPage('OMNI_XHS_ACK', { requestId, ...(err ? { ok: false, error: err } : resp || { ok: true }) })
       })
       return
     }
 
     if (type === 'OMNI_XHS_CANCEL') {
-      chrome.runtime.sendMessage({ type: 'CANCEL_TASK' }, (resp) => {
-        postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
+      sendToBg({ type: 'CANCEL_TASK' }, (resp, err) => {
+        postToPage('OMNI_XHS_ACK', { requestId, ...(err ? { ok: false, error: err } : resp || { ok: true }) })
       })
       return
     }
 
     if (type === 'OMNI_XHS_CLEAR_OPFS') {
-      chrome.runtime.sendMessage({ type: 'CLEAR_OPFS' }, (resp) => {
-        postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
+      sendToBg({ type: 'CLEAR_OPFS' }, (resp, err) => {
+        postToPage('OMNI_XHS_ACK', { requestId, ...(err ? { ok: false, error: err } : resp || { ok: true }) })
       })
       return
     }
 
     if (type === 'OMNI_ANALYTICS_SYNC') {
-      chrome.runtime.sendMessage({ type: 'START_ANALYTICS_SYNC', payload }, (resp) => {
-        if (chrome.runtime.lastError) {
-          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: chrome.runtime.lastError.message })
+      sendToBg({ type: 'START_ANALYTICS_SYNC', payload }, (resp, err) => {
+        if (err) {
+          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: err })
           return
         }
         postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
@@ -77,17 +100,16 @@
     }
 
     if (type === 'OMNI_POST_SYNC') {
-      chrome.runtime.sendMessage({ type: 'START_POST_SYNC', payload }, (resp) => {
-        const failed = chrome.runtime.lastError?.message
-        postToPage('OMNI_XHS_ACK', { requestId, ...(failed ? { ok: false, error: failed } : resp || { ok: false, error: '插件太旧，请刷新插件' }) })
+      sendToBg({ type: 'START_POST_SYNC', payload }, (resp, err) => {
+        postToPage('OMNI_XHS_ACK', { requestId, ...(err ? { ok: false, error: err } : resp || { ok: false, error: '插件太旧，请刷新插件' }) })
       })
       return
     }
 
     if (type === 'OMNI_ANALYTICS_STATUS') {
-      chrome.runtime.sendMessage({ type: 'GET_ANALYTICS_STATUS' }, (resp) => {
-        if (chrome.runtime.lastError) {
-          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: chrome.runtime.lastError.message })
+      sendToBg({ type: 'GET_ANALYTICS_STATUS' }, (resp, err) => {
+        if (err) {
+          postToPage('OMNI_XHS_ACK', { requestId, ok: false, error: err })
           return
         }
         postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
@@ -96,11 +118,13 @@
     }
 
     if (type === 'OMNI_ANALYTICS_CANCEL') {
-      chrome.runtime.sendMessage({ type: 'CANCEL_ANALYTICS_SYNC' }, (resp) => {
-        postToPage('OMNI_XHS_ACK', { requestId, ...(resp || { ok: true }) })
+      sendToBg({ type: 'CANCEL_ANALYTICS_SYNC' }, (resp, err) => {
+        postToPage('OMNI_XHS_ACK', { requestId, ...(err ? { ok: false, error: err } : resp || { ok: true }) })
       })
     }
-  })
+  }
+
+  window.addEventListener('message', onPageMessage)
 
   chrome.runtime.onMessage.addListener((message) => {
     if (message?.type === 'TASK_STATUS_UPDATE') {
