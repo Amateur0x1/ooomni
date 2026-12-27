@@ -1,0 +1,1362 @@
+{
+ "version": 1,
+ "assets": {
+  "audio/bgm/fs_663949_Smooth-Electric-Piano-Loop-123BPM.mp3": {
+   "kind": "bgm",
+   "title": "顺滑电钢琴循环 123BPM",
+   "tags": [
+    "配乐",
+    "电钢琴",
+    "爵士",
+    "house",
+    "123BPM",
+    "可循环",
+    "长"
+   ],
+   "use": [
+    "背景音乐",
+    "产品演示"
+   ],
+   "mood": [
+    "轻快",
+    "律动"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "e4e398780930905a95cfc209dce7aa8706156800",
+   "bytes": 726528,
+   "measured": {
+    "duration": 31.27,
+    "sample_rate": 48000,
+    "channels": 2,
+    "kbps": 186
+   },
+   "source": {
+    "site": "freesound",
+    "id": "663949",
+    "url": "https://freesound.org/s/663949/",
+    "title": "Smooth Electric Piano Loop 123BPM",
+    "author": "Orboram",
+    "license": "CC0 1.0",
+    "duration": 31.2195,
+    "source_tags": [
+     "Delay",
+     "Electric",
+     "Groovy",
+     "House",
+     "Jazzy",
+     "Loop",
+     "Music",
+     "Piano",
+     "Reverb",
+     "Rhodes",
+     "Smooth",
+     "Vibe"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/bgm/fs_621178_80-BPM-Lofi-Melody-Loop-wav.mp3": {
+   "kind": "bgm",
+   "title": "80 BPM Lofi 鼓组旋律循环",
+   "tags": [
+    "配乐",
+    "lofi",
+    "鼓组",
+    "80BPM",
+    "可循环",
+    "长"
+   ],
+   "use": [
+    "背景音乐",
+    "节奏垫底"
+   ],
+   "mood": [
+    "放松"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "4462d70e1281c44cc980252716259897d7635b60",
+   "bytes": 286367,
+   "measured": {
+    "duration": 12.07,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 190
+   },
+   "source": {
+    "site": "freesound",
+    "id": "621178",
+    "url": "https://freesound.org/s/621178/",
+    "title": "80 BPM Lofi Melody Loop.wav",
+    "author": "holizna",
+    "license": "CC0 1.0",
+    "duration": 12.0,
+    "source_tags": [
+     "80-bpm",
+     "Drum",
+     "beat",
+     "beats",
+     "bpm",
+     "chill",
+     "chill-drum",
+     "drum-line",
+     "drum-loop",
+     "drums",
+     "for-producer",
+     "hiphop",
+     "lo-fi",
+     "lofi",
+     "lofi-drum",
+     "lofi-drum-loop",
+     "lofi-hiphop",
+     "lofi-loop",
+     "loop",
+     "loops",
+     "mellow",
+     "music",
+     "rap-beat",
+     "sample-pack"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/bgm/fs_507814_ambient-song-thing.mp3": {
+   "kind": "bgm",
+   "title": "Lo-fi 吉他钢琴氛围曲",
+   "tags": [
+    "配乐",
+    "lofi",
+    "吉他",
+    "钢琴",
+    "混响",
+    "长"
+   ],
+   "use": [
+    "背景音乐",
+    "vlog"
+   ],
+   "mood": [
+    "安静",
+    "慵懒"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "1d11ed9c97cc33cfa9221de7f42e39ce9906b987",
+   "bytes": 1289219,
+   "measured": {
+    "duration": 56.08,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 184
+   },
+   "source": {
+    "site": "freesound",
+    "id": "507814",
+    "url": "https://freesound.org/s/507814/",
+    "title": "ambient song thing",
+    "author": "deleted_user_11009121",
+    "license": "CC0 1.0",
+    "duration": 56.0207,
+    "source_tags": [
+     "Lo-fi",
+     "ambient",
+     "fl-studio",
+     "guitar",
+     "lofi",
+     "low-fidelity",
+     "piano",
+     "reverb"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/bgm/fs_707067_Ukulele_Chill-wav.mp3": {
+   "kind": "bgm",
+   "title": "尤克里里 Chill",
+   "tags": [
+    "配乐",
+    "尤克里里",
+    "和弦",
+    "夏天",
+    "长"
+   ],
+   "use": [
+    "背景音乐",
+    "旅行"
+   ],
+   "mood": [
+    "欢快",
+    "明亮",
+    "阳光"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "dcddf90e0435b3ee385d38de6f1a8af7c0ccf496",
+   "bytes": 512352,
+   "measured": {
+    "duration": 22.32,
+    "sample_rate": 48000,
+    "channels": 1,
+    "kbps": 184
+   },
+   "source": {
+    "site": "freesound",
+    "id": "707067",
+    "url": "https://freesound.org/s/707067/",
+    "title": "Ukulele_Chill.wav",
+    "author": "larsn.wav",
+    "license": "CC0 1.0",
+    "duration": 22.272,
+    "source_tags": [
+     "ambient",
+     "bright",
+     "chill",
+     "chords",
+     "feelgood",
+     "happy",
+     "strings",
+     "summer",
+     "ukulele",
+     "upbeat"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_231286_5DMkII-shutter-sound-wav.mp3": {
+   "kind": "sfx",
+   "title": "佳能 5D Mark II 快门",
+   "tags": [
+    "快门",
+    "相机",
+    "单反",
+    "机械",
+    "短"
+   ],
+   "use": [
+    "快门",
+    "拍照"
+   ],
+   "mood": [
+    "短促",
+    "干脆"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "d32bbcfc27d77b06161c5f29f1746375e701d8f4",
+   "bytes": 11065,
+   "measured": {
+    "duration": 0.34,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 261
+   },
+   "source": {
+    "site": "freesound",
+    "id": "231286",
+    "url": "https://freesound.org/s/231286/",
+    "title": "5DMkII shutter sound.wav",
+    "author": "ulose2piranha",
+    "license": "CC0 1.0",
+    "duration": 0.261837,
+    "source_tags": [
+     "5D",
+     "5D-MkII",
+     "Canon",
+     "EOS",
+     "II",
+     "Mark",
+     "body",
+     "cam",
+     "camera",
+     "camera-click",
+     "canon",
+     "canon-camera",
+     "digital",
+     "dslr",
+     "photo",
+     "photography",
+     "release",
+     "shoot",
+     "shutter",
+     "shutter-release",
+     "slr"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_271010_Camera-Shutter-Click.mp3": {
+   "kind": "sfx",
+   "title": "奥林巴斯单反快门",
+   "tags": [
+    "快门",
+    "相机",
+    "单反",
+    "机械",
+    "中等"
+   ],
+   "use": [
+    "快门",
+    "拍照"
+   ],
+   "mood": [
+    "清脆"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "a3c06232501cb1ef426fcf0e9abf6b2644ca1745",
+   "bytes": 42166,
+   "measured": {
+    "duration": 1.62,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 209
+   },
+   "source": {
+    "site": "freesound",
+    "id": "271010",
+    "url": "https://freesound.org/s/271010/",
+    "title": "Camera Shutter Click",
+    "author": "Kodack",
+    "license": "CC0 1.0",
+    "duration": 1.56249,
+    "source_tags": [
+     "camera",
+     "canon",
+     "click",
+     "dslr",
+     "nikon",
+     "olympus",
+     "photo",
+     "shutter",
+     "slr"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_253168_SFX-UI-Button-Click.mp3": {
+   "kind": "sfx",
+   "title": "合成 UI 按钮点击",
+   "tags": [
+    "点击",
+    "UI",
+    "电子",
+    "合成",
+    "极短"
+   ],
+   "use": [
+    "点击",
+    "按钮"
+   ],
+   "mood": [
+    "干净"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "5b47bc0952fca73eb0602a247b8786952726b4e3",
+   "bytes": 5844,
+   "measured": {
+    "duration": 0.24,
+    "sample_rate": 44100,
+    "channels": 1,
+    "kbps": 199
+   },
+   "source": {
+    "site": "freesound",
+    "id": "253168",
+    "url": "https://freesound.org/s/253168/",
+    "title": "SFX UI Button Click",
+    "author": "suntemple",
+    "license": "CC0 1.0",
+    "duration": 0.15873,
+    "source_tags": [
+     "button",
+     "click",
+     "game",
+     "gui",
+     "menu",
+     "procedural",
+     "sfx",
+     "synth",
+     "ui"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_256116_Click-wav.mp3": {
+   "kind": "sfx",
+   "title": "按键点击",
+   "tags": [
+    "点击",
+    "按键",
+    "开关",
+    "极短"
+   ],
+   "use": [
+    "点击",
+    "按钮",
+    "选择"
+   ],
+   "mood": [
+    "干脆"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "2bcd2a6158c6ef18f70b1cca3011341cbfefddd4",
+   "bytes": 1800,
+   "measured": {
+    "duration": 0.13,
+    "sample_rate": 22050,
+    "channels": 2,
+    "kbps": 110
+   },
+   "source": {
+    "site": "freesound",
+    "id": "256116",
+    "url": "https://freesound.org/s/256116/",
+    "title": "Click.wav",
+    "author": "kwahmah_02",
+    "license": "CC0 1.0",
+    "duration": 0.0458957,
+    "source_tags": [
+     "button",
+     "click",
+     "press",
+     "public-domain",
+     "select",
+     "selection",
+     "switch"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_370962_Click-01_Minimal-UI-Sounds.mp3": {
+   "kind": "sfx",
+   "title": "极简 UI 点击",
+   "tags": [
+    "点击",
+    "UI",
+    "极简",
+    "极短"
+   ],
+   "use": [
+    "点击",
+    "按钮",
+    "App"
+   ],
+   "mood": [
+    "干净",
+    "轻"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "4919e6e5417a920033752f22011b8f610d37fae8",
+   "bytes": 1440,
+   "measured": {
+    "duration": 0.07,
+    "sample_rate": 48000,
+    "channels": 1,
+    "kbps": 160
+   },
+   "source": {
+    "site": "freesound",
+    "id": "370962",
+    "url": "https://freesound.org/s/370962/",
+    "title": "Click 01_Minimal UI Sounds",
+    "author": "cabled_mess",
+    "license": "CC0 1.0",
+    "duration": 0.00770833,
+    "source_tags": [
+     "UI",
+     "app",
+     "button",
+     "clack",
+     "click",
+     "desktop",
+     "minimal",
+     "mobile",
+     "press",
+     "short",
+     "simple",
+     "small",
+     "switch",
+     "synthetic",
+     "user-interface",
+     "web"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_467951_UI-Button-Click.mp3": {
+   "kind": "sfx",
+   "title": "UI 按钮啵点击",
+   "tags": [
+    "点击",
+    "UI",
+    "啵",
+    "极短"
+   ],
+   "use": [
+    "点击",
+    "按钮",
+    "App"
+   ],
+   "mood": [
+    "可爱",
+    "轻"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "a0ed519875e02bf5e6751d8749e787fd1e359142",
+   "bytes": 4593,
+   "measured": {
+    "duration": 0.18,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 201
+   },
+   "source": {
+    "site": "freesound",
+    "id": "467951",
+    "url": "https://freesound.org/s/467951/",
+    "title": "UI Button Click",
+    "author": "benzix2",
+    "license": "CC0 1.0",
+    "duration": 0.123356,
+    "source_tags": [
+     "Button",
+     "Click",
+     "UI",
+     "bubble",
+     "pop"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_328119_Pop-9.mp3": {
+   "kind": "sfx",
+   "title": "短促气泡啵",
+   "tags": [
+    "啵",
+    "气泡",
+    "极短"
+   ],
+   "use": [
+    "弹出",
+    "出现"
+   ],
+   "mood": [
+    "俏皮"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "44f30f82c37253085f60128d053bff5dc3a8d282",
+   "bytes": 3966,
+   "measured": {
+    "duration": 0.16,
+    "sample_rate": 44100,
+    "channels": 1,
+    "kbps": 203
+   },
+   "source": {
+    "site": "freesound",
+    "id": "328119",
+    "url": "https://freesound.org/s/328119/",
+    "title": "Pop 9",
+    "author": "D.S.G.",
+    "license": "CC0 1.0",
+    "duration": 0.0928798,
+    "source_tags": [
+     "Bubble",
+     "Burst",
+     "Pop",
+     "Popping"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_411462_Bubble-Pop.mp3": {
+   "kind": "sfx",
+   "title": "气泡破裂",
+   "tags": [
+    "啵",
+    "气泡",
+    "气压",
+    "短"
+   ],
+   "use": [
+    "弹出",
+    "出现"
+   ],
+   "mood": [
+    "柔和"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "51da69fb7ed94fd0c3ef23034d049988e7539c40",
+   "bytes": 16127,
+   "measured": {
+    "duration": 0.68,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 190
+   },
+   "source": {
+    "site": "freesound",
+    "id": "411462",
+    "url": "https://freesound.org/s/411462/",
+    "title": "Bubble Pop",
+    "author": "TheBuilder15",
+    "license": "CC0 1.0",
+    "duration": 0.618141,
+    "source_tags": [
+     "air",
+     "bubble",
+     "burst",
+     "pop",
+     "pressure"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_439186_Pop-5-ogg.mp3": {
+   "kind": "sfx",
+   "title": "卡通泡泡糖啵",
+   "tags": [
+    "啵",
+    "卡通",
+    "泡泡",
+    "极短"
+   ],
+   "use": [
+    "弹出",
+    "出现"
+   ],
+   "mood": [
+    "俏皮",
+    "可爱"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "49ee21b11b3345e6f06ce0196a02be8f77792587",
+   "bytes": 5928,
+   "measured": {
+    "duration": 0.19,
+    "sample_rate": 48000,
+    "channels": 2,
+    "kbps": 247
+   },
+   "source": {
+    "site": "freesound",
+    "id": "439186",
+    "url": "https://freesound.org/s/439186/",
+    "title": "Pop 5.ogg",
+    "author": "FourthWoods",
+    "license": "CC0 1.0",
+    "duration": 0.144,
+    "source_tags": [
+     "bubble",
+     "bubbles",
+     "cartoon",
+     "gum",
+     "pop",
+     "popping",
+     "soundfx"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_776443_pop-out-bubble-soft-bursting.mp3": {
+   "kind": "sfx",
+   "title": "轻柔气泡弹出",
+   "tags": [
+    "啵",
+    "气泡",
+    "游戏",
+    "菜单",
+    "短"
+   ],
+   "use": [
+    "弹出",
+    "出现",
+    "App"
+   ],
+   "mood": [
+    "温柔",
+    "可爱"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "010f63c4f7b567bf6c116969b3c22754f3a6e480",
+   "bytes": 12056,
+   "measured": {
+    "duration": 0.47,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 205
+   },
+   "source": {
+    "site": "freesound",
+    "id": "776443",
+    "url": "https://freesound.org/s/776443/",
+    "title": "pop out, bubble, soft bursting",
+    "author": "chaferwitt",
+    "license": "CC0 1.0",
+    "duration": 0.406349,
+    "source_tags": [
+     "balloon",
+     "bubble",
+     "click",
+     "game",
+     "game-sound",
+     "gentle",
+     "menu",
+     "pop",
+     "popping",
+     "select",
+     "video",
+     "video-game"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_585257_swoosh-1-mp3.mp3": {
+   "kind": "sfx",
+   "title": "短促嗖",
+   "tags": [
+    "嗖",
+    "气流",
+    "短"
+   ],
+   "use": [
+    "转场",
+    "快速移动"
+   ],
+   "mood": [
+    "利落"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "5b532b334b17bb7fe08c718bd3f9ca61f8bca24e",
+   "bytes": 13935,
+   "measured": {
+    "duration": 0.52,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 214
+   },
+   "source": {
+    "site": "freesound",
+    "id": "585257",
+    "url": "https://freesound.org/s/585257/",
+    "title": "swoosh-1.mp3",
+    "author": "lesaucisson",
+    "license": "CC0 1.0",
+    "duration": 0.452789,
+    "source_tags": [
+     "swoosh",
+     "swooshes",
+     "woosh",
+     "wooshes"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_71852_digital_whoosh_soft-wav.mp3": {
+   "kind": "sfx",
+   "title": "柔和数字嗖",
+   "tags": [
+    "嗖",
+    "电子",
+    "数字",
+    "嗡",
+    "短"
+   ],
+   "use": [
+    "转场",
+    "科技感"
+   ],
+   "mood": [
+    "柔和"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "8dfa38c208280903f56446d96ec914aab11c30d7",
+   "bytes": 23533,
+   "measured": {
+    "duration": 1.02,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 185
+   },
+   "source": {
+    "site": "freesound",
+    "id": "71852",
+    "url": "https://freesound.org/s/71852/",
+    "title": "digital_whoosh_soft.wav",
+    "author": "ludvique",
+    "license": "CC0 1.0",
+    "duration": 0.95254,
+    "source_tags": [
+     "buzz",
+     "digital",
+     "electrical",
+     "whoosh"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_419341_Swoosh-ogg.mp3": {
+   "kind": "sfx",
+   "title": "合成嗖一声",
+   "tags": [
+    "嗖",
+    "气流",
+    "挥动",
+    "合成",
+    "短"
+   ],
+   "use": [
+    "转场",
+    "快速移动"
+   ],
+   "mood": [
+    "利落"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "faf28f30c719a85d2b0ff71cd8ba9fac9f0ec814",
+   "bytes": 9042,
+   "measured": {
+    "duration": 1.07,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 68
+   },
+   "source": {
+    "site": "freesound",
+    "id": "419341",
+    "url": "https://freesound.org/s/419341/",
+    "title": "Swoosh.ogg",
+    "author": "WizardOZ",
+    "license": "CC0 1.0",
+    "duration": 1.0,
+    "source_tags": [
+     "air",
+     "slash",
+     "swhish",
+     "swing",
+     "swoosh",
+     "synthesized",
+     "throw",
+     "whip",
+     "whoosh"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_429724_book_page-wav.mp3": {
+   "kind": "sfx",
+   "title": "书页翻动（单页）",
+   "tags": [
+    "翻页",
+    "纸",
+    "书",
+    "短"
+   ],
+   "use": [
+    "翻页",
+    "转场"
+   ],
+   "mood": [
+    "轻柔"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "fc37b35083cc81958f10ac685984729d4ac894a3",
+   "bytes": 19620,
+   "measured": {
+    "duration": 0.84,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 188
+   },
+   "source": {
+    "site": "freesound",
+    "id": "429724",
+    "url": "https://freesound.org/s/429724/",
+    "title": "book_page.wav",
+    "author": "fellur",
+    "license": "CC0 1.0",
+    "duration": 0.771156,
+    "source_tags": [
+     "book",
+     "flip",
+     "page",
+     "sound"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_466375_Page-flipping-wav.mp3": {
+   "kind": "sfx",
+   "title": "连续翻书页",
+   "tags": [
+    "翻页",
+    "纸",
+    "书",
+    "连续",
+    "中等"
+   ],
+   "use": [
+    "翻页",
+    "转场"
+   ],
+   "mood": [
+    "轻快"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "2b8e9dce8a2e143c33a99a3a10b1054cb19b0580",
+   "bytes": 28271,
+   "measured": {
+    "duration": 1.78,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 128
+   },
+   "source": {
+    "site": "freesound",
+    "id": "466375",
+    "url": "https://freesound.org/s/466375/",
+    "title": "Page flipping.wav",
+    "author": "carlerichudon10",
+    "license": "CC0 1.0",
+    "duration": 1.71769,
+    "source_tags": [
+     "flip",
+     "page",
+     "paper"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_444431_Sliding-Envelope-wav.mp3": {
+   "kind": "sfx",
+   "title": "纸信封滑动",
+   "tags": [
+    "纸",
+    "滑动",
+    "信封",
+    "短"
+   ],
+   "use": [
+    "卡片滑入",
+    "转场"
+   ],
+   "mood": [
+    "轻柔"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "acaa9103b2993c97fd7e4dce73a829d04916a9a9",
+   "bytes": 23280,
+   "measured": {
+    "duration": 1.2,
+    "sample_rate": 48000,
+    "channels": 2,
+    "kbps": 155
+   },
+   "source": {
+    "site": "freesound",
+    "id": "444431",
+    "url": "https://freesound.org/s/444431/",
+    "title": "Sliding Envelope.wav",
+    "author": "MTJohnson",
+    "license": "CC0 1.0",
+    "duration": 1.152,
+    "source_tags": [
+     "envelope",
+     "paper",
+     "slide"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_571513_Soft-Notifications-Bell-Ding-Dong-mp3.mp3": {
+   "kind": "sfx",
+   "title": "柔和通知叮咚",
+   "tags": [
+    "铃",
+    "通知",
+    "叮咚",
+    "UI",
+    "短"
+   ],
+   "use": [
+    "提示",
+    "通知",
+    "完成"
+   ],
+   "mood": [
+    "柔和",
+    "友好"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "2d95f9f397284ba5e7472ea5ae8a8748edcafe79",
+   "bytes": 15144,
+   "measured": {
+    "duration": 0.89,
+    "sample_rate": 24000,
+    "channels": 2,
+    "kbps": 136
+   },
+   "source": {
+    "site": "freesound",
+    "id": "571513",
+    "url": "https://freesound.org/s/571513/",
+    "title": "Soft-Notifications - Bell - Ding-Dong.mp3",
+    "author": "LegitCheese",
+    "license": "CC0 1.0",
+    "duration": 0.800958,
+    "source_tags": [
+     "Bell",
+     "Notification",
+     "SFX",
+     "Soft",
+     "UI",
+     "ding"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_879801_Celesta-Chime-Descending.mp3": {
+   "kind": "sfx",
+   "title": "钢片琴下行琶音",
+   "tags": [
+    "钢片琴",
+    "琶音",
+    "铃",
+    "乐器",
+    "中等"
+   ],
+   "use": [
+    "提示",
+    "魔法感",
+    "开场",
+    "完成"
+   ],
+   "mood": [
+    "梦幻",
+    "温柔"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "3c76d8167fda1f7460d4cd59700fb663f3fc9234",
+   "bytes": 47328,
+   "measured": {
+    "duration": 2.04,
+    "sample_rate": 48000,
+    "channels": 2,
+    "kbps": 186
+   },
+   "source": {
+    "site": "freesound",
+    "id": "879801",
+    "url": "https://freesound.org/s/879801/",
+    "title": "Celesta Chime Descending",
+    "author": "Qvantor",
+    "license": "CC0 1.0",
+    "duration": 1.98231,
+    "source_tags": [
+     "alert",
+     "app",
+     "arpeggio",
+     "bell",
+     "bells",
+     "cascade",
+     "celesta",
+     "chime",
+     "chimes",
+     "chisper",
+     "cute",
+     "descending",
+     "fairy",
+     "glockenspiel",
+     "magic",
+     "metal",
+     "notification",
+     "phone",
+     "ring",
+     "sfx",
+     "sparkle",
+     "synthesized",
+     "ui"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  },
+  "audio/sfx/fs_350875_Coin_C_07.mp3": {
+   "kind": "sfx",
+   "title": "金币短音",
+   "tags": [
+    "金币",
+    "钱",
+    "游戏",
+    "短"
+   ],
+   "use": [
+    "金币",
+    "秒杀",
+    "得分"
+   ],
+   "mood": [
+    "轻快"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-25",
+   "sha1": "8e79c4e7ea72ea9239744cc30bf78967e6423cbe",
+   "bytes": 7094,
+   "measured": {
+    "duration": 0.37,
+    "sample_rate": 44100,
+    "channels": 1,
+    "kbps": 155
+   },
+   "source": {
+    "site": "freesound",
+    "id": "350875",
+    "url": "https://freesound.org/s/350875/",
+    "title": "Coin_C_07",
+    "author": "cabled_mess",
+    "license": "CC0 1.0",
+    "duration": 0.291497,
+    "source_tags": [
+     "8-bit",
+     "abstract",
+     "arcade",
+     "chest",
+     "chip",
+     "classic",
+     "coin",
+     "coins",
+     "drop",
+     "game",
+     "item",
+     "jump",
+     "loot",
+     "money",
+     "old-school",
+     "pick-up",
+     "pickup",
+     "raw",
+     "retro",
+     "rpg",
+     "run",
+     "simple",
+     "treasure",
+     "video-game"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-25"
+  },
+  "audio/sfx/fs_209578_Cash-Register-Purchase.mp3": {
+   "kind": "sfx",
+   "title": "收银机结账",
+   "tags": [
+    "收银机",
+    "金属",
+    "铃",
+    "钱",
+    "中等"
+   ],
+   "use": [
+    "红包",
+    "到账",
+    "付款"
+   ],
+   "mood": [
+    "清脆"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-25",
+   "sha1": "3ae7dc893b9acfcea219d17ac61b404a4b3e3fd9",
+   "bytes": 67856,
+   "measured": {
+    "duration": 2.82,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 193
+   },
+   "source": {
+    "site": "freesound",
+    "id": "209578",
+    "url": "https://freesound.org/s/209578/",
+    "title": "Cash Register Purchase",
+    "author": "Zott820",
+    "license": "CC0 1.0",
+    "duration": 2.75449,
+    "source_tags": [
+     "Bell",
+     "Ca-Ching",
+     "Cash",
+     "Casino",
+     "Grocery",
+     "Machine",
+     "Market",
+     "Register",
+     "Slot",
+     "Store",
+     "Super"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-25"
+  },
+  "audio/sfx/fs_515295_Phone-vibration.mp3": {
+   "kind": "sfx",
+   "title": "手机来消息震动",
+   "tags": [
+    "震动",
+    "手机",
+    "通知",
+    "短"
+   ],
+   "use": [
+    "手机震动",
+    "摇一摇",
+    "来消息"
+   ],
+   "mood": [
+    "真实"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-25",
+   "sha1": "b0e6a06da78d7180e1761a3e9d0fc51a7bd23269",
+   "bytes": 28491,
+   "measured": {
+    "duration": 1.12,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 203
+   },
+   "source": {
+    "site": "freesound",
+    "id": "515295",
+    "url": "https://freesound.org/s/515295/",
+    "title": "Phone vibration",
+    "author": "Breviceps",
+    "license": "CC0 1.0",
+    "duration": 1.06274,
+    "source_tags": [
+     "call",
+     "message",
+     "mobile",
+     "phone",
+     "smartphone",
+     "vibrate",
+     "vibrating",
+     "vibration"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-25"
+  },
+  "audio/sfx/fs_130533_g2-WAV.mp3": {
+   "kind": "sfx",
+   "title": "竹制马林巴单音",
+   "tags": [
+    "乐器",
+    "马林巴",
+    "木",
+    "单音",
+    "短"
+   ],
+   "use": [
+    "提示",
+    "点缀",
+    "卡点"
+   ],
+   "mood": [
+    "清脆",
+    "俏皮"
+   ],
+   "used_in": [],
+   "note": "",
+   "added": "2026-12-21",
+   "sha1": "136a358949d1de672fcb6c4aeaa54f3a9b821771",
+   "bytes": 19256,
+   "measured": {
+    "duration": 0.81,
+    "sample_rate": 44100,
+    "channels": 2,
+    "kbps": 190
+   },
+   "source": {
+    "site": "freesound",
+    "id": "130533",
+    "url": "https://freesound.org/s/130533/",
+    "title": "g2.WAV",
+    "author": "stomachache",
+    "license": "CC0 1.0",
+    "duration": 0.749728,
+    "source_tags": [
+     "Bamboo",
+     "marimba",
+     "stereo"
+    ]
+   },
+   "license": "CC0 1.0",
+   "tagged": "2026-12-21"
+  }
+ }
+}

@@ -1,5 +1,5 @@
-// The starter pack: sounds and skills for a new content folder. It lives in its own GitHub repository
-// (ooomni-starter), so it grows without a new version of the program. Used by `ooomni starter`, `ooomni init` and Studio.
+// The starter pack: sounds and skills for a new content folder. It is the starter/ folder of this
+// repository, downloaded from GitHub, so it grows without a new version of the program. Used by `ooomni starter`, `ooomni init` and Studio.
 // What the user changed is never overwritten, and what they deleted does not come back.
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -9,15 +9,16 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { CMD, home, readJson } from './workspace.mjs';
 
-export const PACK = 'ooomni-starter';
 const RECORD = '.ooomni-starter.json';
+/** Files the user writes in: put there once, never updated. */
+const YOURS = ['skills/hit-check/references/记录.md'];
 const run = promisify(execFile);
 const sha1 = (file) => crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
 const writeJson = (file, data, indent) => {
   fs.writeFileSync(`${file}.tmp`, JSON.stringify(data, null, indent));
   fs.renameSync(`${file}.tmp`, file);
 };
-export const installed = (root = home()) => readJson(path.join(root, RECORD))?.version || '';
+export const installed = (root = home()) => fs.existsSync(path.join(root, RECORD));
 
 /** Only plain files in audio/ and skills/<name>/ are taken from a pack. */
 function listFiles(pack) {
@@ -45,15 +46,14 @@ function inside(root, key) {
 }
 
 /** Puts an unpacked pack into the content folder. With check, only says what would happen. */
-export function applyPack(pack, { root = home(), check = false } = {}) {
-  const info = readJson(path.join(pack, 'package.json'));
-  if (info?.name !== PACK || !info.version) throw new Error(`这不是上手包：${pack}`);
+export function applyPack(pack, { root = home(), check = false, yours: own = YOURS } = {}) {
+  if (!fs.existsSync(path.join(pack, 'catalog.json')) || !listFiles(pack).length) throw new Error('下载到的文件里没有上手包');
   const old = readJson(path.join(root, RECORD))?.files || {};
-  const yours = new Set(info.ooomni?.yours || []);
+  const yours = new Set(own);
   const units = new Map();
   for (const key of listFiles(pack)) units.set(unitOf(key), [...(units.get(unitOf(key)) || []), key]);
 
-  const result = { version: info.version, from: installed(root), added: [], updated: [], same: [], kept: [], deleted: [] };
+  const result = { added: [], updated: [], same: [], kept: [], deleted: [] };
   const record = { ...old };
   const copies = [];
   const gone = [];
@@ -96,16 +96,16 @@ export function applyPack(pack, { root = home(), check = false } = {}) {
     catalog.assets = Object.fromEntries(Object.entries(catalog.assets).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
     writeJson(file, catalog, 1);
   }
-  writeJson(path.join(root, RECORD), { version: info.version, files: record }, 1);
+  writeJson(path.join(root, RECORD), { files: record }, 1);
   return result;
 }
 
 /** GitHub makes this archive by itself from what is on main. curl, because it follows the user's proxy settings. */
-const ARCHIVE = `https://codeload.github.com/Amateur0x1/${PACK}/tar.gz/refs/heads/main`;
+const ARCHIVE = `https://codeload.github.com/Amateur0x1/ooomni/tar.gz/refs/heads/main`;
 async function download(tmp) {
   const file = path.join(tmp, 'download.tgz');
   try {
-    await run('curl', ['-fsSL', '--retry', '2', '--connect-timeout', '15', '--max-time', '300', '-o', file, ARCHIVE]);
+    await run('curl', ['-fsSL', '--retry', '2', '--connect-timeout', '15', '--max-time', '600', '-o', file, ARCHIVE]);
   } catch (e) {
     if (e.code === 'ENOENT') throw new Error('电脑上没有 curl，下载不了上手包');
     const why = { 6: '找不到 GitHub，看看有没有联网', 7: '连不上 GitHub', 22: 'GitHub 上没有找到上手包', 28: '等太久了，GitHub 没有回应' }[e.code] || (e.stderr || e.message).trim().split('\n')[0];
@@ -131,7 +131,7 @@ export async function installStarter({ from = '', check = false } = {}) {
       throw new Error(e.code === 'ENOENT' ? '电脑上没有 tar，解不开上手包' : '上手包解不开，可能没有下载完整，再试一次');
     }
     const [dir] = fs.readdirSync(path.join(tmp, 'out'), { withFileTypes: true }).filter((d) => d.isDirectory());
-    return applyPack(path.join(tmp, 'out', dir?.name || ''), { root, check });
+    return applyPack(path.join(tmp, 'out', dir?.name || '', 'starter'), { root, check });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

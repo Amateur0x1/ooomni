@@ -437,9 +437,9 @@ export const HELP = {
     risk: 'write',
     when: ['A new content folder is still empty, or the user asks for the starter pack (上手包, 新手包) or its newest version.'],
     usage: ['ooomni starter [--check] [--from <path>]'],
-    options: [['--check', 'only say what would be added or updated'], ['--from <path>', 'use a folder or .tgz instead of downloading']],
+    options: [['--check', 'only say what would be added or updated'], ['--from <path>', 'use a starter folder, or a .tgz of the repository, instead of downloading']],
     notes: [
-      'Downloads github.com/Amateur0x1/ooomni-starter (a few MB) into the content folder: audio/, skills/, and their tags in catalog.json. Ask the user first.',
+      'Downloads the starter/ folder of github.com/Amateur0x1/ooomni (about 20 MB, of which a few MB are kept) into the content folder: audio/, skills/, and their tags in catalog.json. Ask the user first.',
       'Run it again to update. What the user changed is left alone, and what they deleted does not come back.',
     ],
     examples: ['ooomni starter --check', 'ooomni starter'],

@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>一句话短片</title>
+<style>*{margin:0;box-sizing:border-box}body{background:#050604;color:#f6f8f1;font:14px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;height:100vh;display:flex;flex-direction:column}
+canvas{flex:1;min-height:0;max-width:100%;object-fit:contain;margin:0 auto}nav{display:flex;gap:12px;align-items:center;padding:12px 16px;background:#11150c}
+nav input{flex:1;accent-color:#bff037}button{background:#bff037;color:#11180a;border:0;border-radius:999px;padding:8px 18px;font:600 14px inherit;cursor:pointer}button:disabled{opacity:.5}</style>
+<canvas id="cv"></canvas><nav><button id="play">播放</button><input id="bar" type="range" min="0" step=".01" value="0"><span id="now"></span><button id="save">导出 MP4</button></nav>
+<script src="mp4.js"></script><script src="film.js"></script></html>

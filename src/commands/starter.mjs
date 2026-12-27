@@ -21,8 +21,9 @@ export function report(r, check) {
 export async function runStarter(args) {
   const { values: o } = parseArgs({ args, options: { check: { type: 'boolean' }, from: { type: 'string' } } });
   const root = home();
+  if (!o.from) console.log('正在从 GitHub 下载…');
   const r = await installStarter({ from: o.from, check: o.check });
-  console.log(`上手包 ${r.version}，放在 ${short(root)}`);
+  console.log(`上手包，放在 ${short(root)}`);
   report(r, o.check).forEach((l) => console.log(`- ${l}`));
   if (o.check) console.log(`\n现在什么都没有改。要放进来：${CMD} starter`);
   else if (r.added.some((u) => u === 'skills/quick-film')) console.log('\n试一下：跟 AI 说「用 quick-film 帮我做一条短片，讲……」');

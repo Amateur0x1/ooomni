@@ -27,7 +27,7 @@ export function StarterButton({ onDone }: { onDone: () => void }) {
         {busy ? <Loader2 className="animate-spin" /> : <PackageOpen />}
         {busy ? '正在下载…' : '装上手包'}
       </Button>
-      <p className="text-xs">{note || '能商用的配乐和音效，加上做短片、给作品打分的 Skill。要联网下载几 MB。'}</p>
+      <p className="text-xs">{note || '能商用的配乐和音效，加上做短片、给作品打分的 Skill。从 GitHub 下载，约 20 MB。'}</p>
     </div>
   )
 }

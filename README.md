@@ -130,7 +130,7 @@ ooomni starter
 - **一句话短片**：跟 AI 说「用 quick-film 帮我做一条短片，讲……」，在你电脑上导出 MP4。
 - **爆款评定**：发布前给作品打分，指出最该改的两处。
 
-再运行一次就是更新。你改过的不会被覆盖，删掉的不会再放回来。内容都在 [ooomni-starter](https://github.com/Amateur0x1/ooomni-starter)。
+再运行一次就是更新。你改过的不会被覆盖，删掉的不会再放回来。内容都在 [`starter/`](starter)，从 GitHub 下载，约 20 MB。
 
 ## 更新
 
