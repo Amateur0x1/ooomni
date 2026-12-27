@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.8](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.7...ooomni-v0.1.8) (2026-12-27)
+
+
+### Features
+
+* keep the starter pack in this repository ([37a10f7](https://github.com/Amateur0x1/ooomni/commit/37a10f7284b696d133833b0f48858f724121bfd1))
+* 上手包，ooomni starter ([479f6e6](https://github.com/Amateur0x1/ooomni/commit/479f6e63286a3cba67feca624370a08bb9a81527))
+
+
+### Performance Improvements
+
+* leave docs/ out of GitHub's archive ([a94e8c8](https://github.com/Amateur0x1/ooomni/commit/a94e8c8f6ae858e80c1fa575549f915693c1a827))
+
 ## [0.1.7](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.6...ooomni-v0.1.7) (2026-12-27)
 
 
