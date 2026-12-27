@@ -1,5 +1,6 @@
 import { ArrowLeft, WandSparkles } from 'lucide-react'
 import { FolderPath } from '@/components/FolderPath'
+import { StarterButton } from '@/components/StarterButton'
 import { OwnerSelect } from '@/components/OwnerSelect'
 import { Markdown } from '@/components/Markdown'
 import { Badge } from '@/components/ui/badge'
@@ -29,6 +30,7 @@ function Tags({ skill }: { skill: SkillItem }) {
 }
 
 interface SkillsPageProps {
+  onStarter: () => void
   skills: SkillItem[]
   accounts: { id: string; name: string }[]
   owner: string | null
@@ -37,7 +39,7 @@ interface SkillsPageProps {
   onAssign: (skill: SkillItem, owner: string) => void
 }
 
-export function SkillsPage({ skills: all, accounts, owner, active, onOpen, onAssign }: SkillsPageProps) {
+export function SkillsPage({ skills: all, accounts, owner, active, onOpen, onAssign, onStarter }: SkillsPageProps) {
   const skills = all.filter((s) => (s.account || null) === owner)
   const ownerName = accounts.find((a) => a.id === owner)?.name || owner
   const skill = skills.find((s) => s.name === active) || all.find((s) => s.name === active)
@@ -72,7 +74,8 @@ export function SkillsPage({ skills: all, accounts, owner, active, onOpen, onAss
       {skills.length === 0 ? (
         <Card className="p-12 text-center text-sm text-muted-foreground">{owner
             ? `这里还没有${ownerName}自己的 Skill。打开一个公共 Skill，把「归属」改成${ownerName}，就会到这里。`
-            : '还没有公共 Skill。放进内容文件夹的 skills/ 就会出现在这里。'}</Card>
+            : '还没有公共 Skill。放进内容文件夹的 skills/ 就会出现在这里。'}
+          {!owner && <StarterButton onDone={onStarter} />}</Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {skills.map((s) => (

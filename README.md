@@ -118,6 +118,20 @@ ooomni skill install
 
 `ooomni init` 会先问你要不要放，`ooomni update` 会一起更新。其他支持 Agent Skills 的工具，把 `SKILL.md` 放进它的 `skills/ooomni/` 文件夹就行。放好后新开一个对话，说「看看我的账号现在该做什么」。
 
+## 上手包
+
+刚装好时素材库是空的。运行一次，就有现成的声音和 Skill：
+
+```bash
+ooomni starter
+```
+
+- **26 个声音**：4 段配乐、22 个音效，都是 CC0，可以商用。
+- **一句话短片**：跟 AI 说「用 quick-film 帮我做一条短片，讲……」，在你电脑上导出 MP4。
+- **爆款评定**：发布前给作品打分，指出最该改的两处。
+
+再运行一次就是更新。你改过的不会被覆盖，删掉的不会再放回来。内容都在 [`starter/`](starter)，从 GitHub 下载，约 4 MB。
+
 ## 更新
 
 对 AI 说一句「更新 Ooomni」，或者自己运行：
@@ -146,6 +160,7 @@ AI 从 `ooomni status` 开始就行，每一层都有 `--help`。
 | `data` | 看各平台的数据、每天新增、哪条最好；`data sync` 让浏览器插件去同步 |
 | `forecast` | 发布前猜播放量，之后对答案 |
 | `finance` | 记账号的投入和收入 |
+| `starter` | 装上手包：能商用的声音，和做短片、给作品打分的 Skill |
 | `update` | 更新到最新版，失败会退回旧版 |
 | `doctor` | 检查有没有装好 |
 

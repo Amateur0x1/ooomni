@@ -1,0 +1,13 @@
+{
+  "title": "我的第一条短片",
+  "ratio": "3:4",
+  "color": "#bff037",
+  "music": "audio/bgm/fs_663949_Smooth-Electric-Piano-Loop-123BPM.mp3",
+  "scenes": [
+    { "type": "say", "text": "帮我做一条周末短片", "caption": "一句话，|做条片" },
+    { "type": "cards", "items": [{ "image": "1.svg", "label": "日落" }, { "image": "2.svg", "label": "雨夜" }, { "image": "3.svg", "label": "山里" }, { "image": "4.svg", "label": "咖啡" }], "caption": "素材，|放进来" },
+    { "type": "points", "items": ["定一句话", "挑几张图", "配一段音乐"], "caption": "三步，|就够了" },
+    { "type": "number", "from": 0, "to": 100, "unit": "%", "caption": "自己|跑完" },
+    { "type": "end", "name": "你的名字", "line": "这里写一句介绍", "tag": "关注我，下条见" }
+  ]
+}
