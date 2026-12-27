@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.6...ooomni-v0.1.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* visual video cards, no auto-select, and stop leaking feed images into video posts ([389e4e3](https://github.com/Amateur0x1/ooomni/commit/389e4e321925acb1346d3d01b95e6fcd572e90ab))
+* 修复剪藏侧边栏误混推荐流图片、假视频报错、默认自动勾选，并为视频增加可视化封面卡片 ([d33c47e](https://github.com/Amateur0x1/ooomni/commit/d33c47ee839ecaa479ef4d9d36b3db3075f58197))
+
 ## [0.1.6](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.5...ooomni-v0.1.6) (2026-12-27)
 
 
