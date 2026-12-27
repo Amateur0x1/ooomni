@@ -1,17 +1,42 @@
 {
   "name": "ooomni",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A local-first content studio for one person: AI does the work, you make the calls",
   "type": "module",
   "license": "MIT",
-  "keywords": ["content-creation", "social-media", "local-first", "ai-agents", "cli", "自媒体", "小红书"],
+  "keywords": [
+    "content-creation",
+    "social-media",
+    "local-first",
+    "ai-agents",
+    "cli",
+    "自媒体",
+    "小红书"
+  ],
   "homepage": "https://github.com/Amateur0x1/ooomni#readme",
   "bugs": "https://github.com/Amateur0x1/ooomni/issues",
-  "repository": { "type": "git", "url": "git+https://github.com/Amateur0x1/ooomni.git" },
-  "bin": { "ooomni": "bin/ooomni.mjs" },
-  "files": ["bin", "src", "studio/*.mjs", "studio/dist", "extension", "SKILL.md"],
-  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
-  "engines": { "node": ">=20" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amateur0x1/ooomni.git"
+  },
+  "bin": {
+    "ooomni": "bin/ooomni.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "studio/*.mjs",
+    "studio/dist",
+    "extension",
+    "SKILL.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "vite build studio",
     "typecheck": "tsc -p studio --noUnusedLocals",
