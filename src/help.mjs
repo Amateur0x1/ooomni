@@ -439,7 +439,7 @@ export const HELP = {
     usage: ['ooomni starter [--check] [--from <path>]'],
     options: [['--check', 'only say what would be added or updated'], ['--from <path>', 'use a starter folder, or a .tgz of the repository, instead of downloading']],
     notes: [
-      'Downloads the starter/ folder of github.com/Amateur0x1/ooomni (about 20 MB, of which a few MB are kept) into the content folder: audio/, skills/, and their tags in catalog.json. Ask the user first.',
+      'Downloads the starter/ folder of github.com/Amateur0x1/ooomni (about 4 MB) into the content folder: audio/, skills/, and their tags in catalog.json. Ask the user first.',
       'Run it again to update. What the user changed is left alone, and what they deleted does not come back.',
     ],
     examples: ['ooomni starter --check', 'ooomni starter'],
