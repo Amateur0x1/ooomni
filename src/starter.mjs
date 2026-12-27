@@ -1,5 +1,5 @@
-// The starter pack: sounds and skills for a new content folder. It is its own npm package (ooomni-starter),
-// so the program stays small. Used by `ooomni starter`, `ooomni init` and Studio.
+// The starter pack: sounds and skills for a new content folder. It lives in its own GitHub repository
+// (ooomni-starter), so it grows without a new version of the program. Used by `ooomni starter`, `ooomni init` and Studio.
 // What the user changed is never overwritten, and what they deleted does not come back.
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { home, readJson } from './workspace.mjs';
+import { CMD, home, readJson } from './workspace.mjs';
 
 export const PACK = 'ooomni-starter';
 const RECORD = '.ooomni-starter.json';
@@ -100,21 +100,21 @@ export function applyPack(pack, { root = home(), check = false } = {}) {
   return result;
 }
 
-/** Downloads the newest pack with the user's own npm settings, so a mirror works here too. */
+/** GitHub makes this archive by itself from what is on main. curl, because it follows the user's proxy settings. */
+const ARCHIVE = `https://codeload.github.com/Amateur0x1/${PACK}/tar.gz/refs/heads/main`;
 async function download(tmp) {
-  const win = process.platform === 'win32';
-  let out;
+  const file = path.join(tmp, 'download.tgz');
   try {
-    ({ stdout: out } = await run('npm', ['pack', `${PACK}@latest`, '--loglevel=error'], { cwd: tmp, shell: win, timeout: 300_000 }));
+    await run('curl', ['-fsSL', '--retry', '2', '--connect-timeout', '15', '--max-time', '300', '-o', file, ARCHIVE]);
   } catch (e) {
-    if (e.code === 'ENOENT') throw new Error('没有找到 npm，它是跟 Node.js 一起装的');
-    const why = /E404/.test(e.stderr) ? 'npm 上还没有这个包，用镜像的话可能还没同步过来' : (e.stderr || '').trim().split('\n')[0] || '太久没有回应';
-    throw new Error(`上手包没有下载下来，什么都没有改：${why}。国内慢的话，可以换 npm 镜像再试，见 README 里「在国内安装」`);
+    if (e.code === 'ENOENT') throw new Error('电脑上没有 curl，下载不了上手包');
+    const why = { 6: '找不到 GitHub，看看有没有联网', 7: '连不上 GitHub', 22: 'GitHub 上没有找到上手包', 28: '等太久了，GitHub 没有回应' }[e.code] || (e.stderr || e.message).trim().split('\n')[0];
+    throw new Error(`上手包没有下载下来，什么都没有改：${why}。再试一次；一直不行，就在浏览器里下载 ${ARCHIVE} ，再运行 ${CMD} starter --from <下载的文件>`);
   }
-  return path.join(tmp, path.basename(out.trim().split('\n').at(-1)));
+  return file;
 }
 
-/** from: a folder or a .tgz instead of npm. */
+/** from: a folder or a .tgz instead of GitHub. */
 export async function installStarter({ from = '', check = false } = {}) {
   const root = home();
   if (from && fs.existsSync(from) && fs.statSync(from).isDirectory()) return applyPack(path.resolve(from), { root, check });
@@ -130,7 +130,8 @@ export async function installStarter({ from = '', check = false } = {}) {
     } catch (e) {
       throw new Error(e.code === 'ENOENT' ? '电脑上没有 tar，解不开上手包' : '上手包解不开，可能没有下载完整，再试一次');
     }
-    return applyPack(path.join(tmp, 'out', 'package'), { root, check });
+    const [dir] = fs.readdirSync(path.join(tmp, 'out'), { withFileTypes: true }).filter((d) => d.isDirectory());
+    return applyPack(path.join(tmp, 'out', dir?.name || ''), { root, check });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

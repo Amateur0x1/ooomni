@@ -85,19 +85,19 @@ test('文件夹是指到外面的链接：不往外面写', () => {
   assert.deepEqual(fs.readdirSync(out), []);
 });
 
-test('命令：从 npm 下载、解开、放好；下载不到就什么都不改', () => {
+test('命令：从 GitHub 下载、解开、放好；下载不到就什么都不改', () => {
   const from = pack('1.2.0', V1), bin = path.join(tmp, 'bin'), tgz = path.join(tmp, 'made.tgz');
-  fs.renameSync(from, path.join(tmp, 'package'));
-  assert.equal(spawnSync('tar', ['-czf', tgz, '-C', tmp, 'package']).status, 0);
+  fs.renameSync(from, path.join(tmp, 'ooomni-starter-main'));
+  assert.equal(spawnSync('tar', ['-czf', tgz, '-C', tmp, 'ooomni-starter-main']).status, 0);
   fs.mkdirSync(bin);
-  fs.writeFileSync(path.join(bin, 'npm'), `#!${process.execPath}
-if (process.env.BROKEN) { console.error('npm error code E404'); process.exit(1) }
-require('node:fs').copyFileSync(${JSON.stringify(tgz)}, 'ooomni-starter-1.2.0.tgz'); console.log('ooomni-starter-1.2.0.tgz')
+  fs.writeFileSync(path.join(bin, 'curl'), `#!${process.execPath}
+if (process.env.BROKEN) process.exit(7)
+require('node:fs').copyFileSync(${JSON.stringify(tgz)}, process.argv[process.argv.indexOf('-o') + 1])
 `, { mode: 0o755 });
   const cli = (extra: Record<string, string>, ...args: string[]) => spawnSync(process.execPath, [fileURLToPath(new URL('../bin/ooomni.mjs', import.meta.url)), 'starter', ...args], { encoding: 'utf8', env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, OOOMNI_HOME: root, OOOMNI_COMMAND: '', ...extra } });
   const bad = cli({ BROKEN: '1' });
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /什么都没有改/);
+  assert.match(bad.stderr, /什么都没有改：连不上 GitHub/);
   assert.deepEqual(fs.readdirSync(root), []);
   assert.match(cli({}, '--check').stdout, /会放进来：2 个声音，Skill：film、score/);
   assert.match(cli({}).stdout, /上手包 1\.2\.0[\s\S]*放好了：2 个声音/);
