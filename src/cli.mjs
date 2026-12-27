@@ -15,6 +15,7 @@ export const COMMANDS = {
   assets: async () => (await import('./commands/assets.mjs')).runAssets,
   skill: async () => (await import('./commands/skill.mjs')).runSkill,
   research: async () => (await import('./commands/research.mjs')).runResearch,
+  data: async () => (await import('./commands/data.mjs')).runData,
   forecast: async () => (await import('./commands/forecast.mjs')).runForecast,
   finance: async () => (await import('./commands/finance.mjs')).runFinance,
   update: async () => (await import('./commands/update.mjs')).runUpdate,

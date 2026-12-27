@@ -9,8 +9,9 @@ import { CMD, CONFIG, findHome, PROGRAM, short } from '../workspace.mjs';
 export const PORT = Number(process.env.PORT) || 24900;
 const BIN = fileURLToPath(new URL('../../bin/ooomni.mjs', import.meta.url));
 
-export const studio = () =>
+export const studio = (say) =>
   createService({
+    say,
     name: 'studio',
     app: 'ooomni',
     port: PORT,
@@ -20,7 +21,7 @@ export const studio = () =>
   });
 
 /** The content folder, or null when there is none yet: then the page itself asks for one. */
-function ready() {
+export function ready() {
   if (!fs.existsSync(path.join(PROGRAM, 'studio', 'dist', 'index.html'))) throw new Error(`Studio 的网页还没有打包。先运行：cd "${PROGRAM}"，再依次运行 npm install 和 npm run build`);
   const found = findHome();
   if (!found) return null;
@@ -35,7 +36,7 @@ function ready() {
 }
 
 /** Opens the page in the user's browser. Nothing depends on it, so a computer without one is fine. */
-function openPage(url) {
+export function openPage(url) {
   const [bin, args] = { darwin: ['open', [url]], win32: ['explorer.exe', [url]] }[process.platform] || ['xdg-open', [url]];
   spawn(bin, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 }

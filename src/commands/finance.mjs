@@ -9,7 +9,7 @@ const OPTIONS = {
   amount: text, title: text, post: text, note: text,
   income: { type: 'boolean' }, expense: { type: 'boolean' }, again: { type: 'boolean' }, json: { type: 'boolean' },
 };
-const ALLOWED = {
+export const ALLOWED = {
   add: ['account', 'category', 'date', 'post', 'note', 'income', 'expense', 'again', 'json'],
   list: ['account', 'period', 'category', 'income', 'expense', 'json'],
   summary: ['account', 'period', 'json'],

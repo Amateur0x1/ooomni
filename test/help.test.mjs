@@ -35,6 +35,21 @@ test('every page says what it is, its risk and its usage', () => {
   }
 });
 
+test('a group that has a [write] subcommand is [write] itself', () => {
+  for (const { names, node } of pages()) if (node.subs && Object.values(node.subs).some((n) => n.risk === 'write')) assert.equal(node.risk, 'write', names.join(' '));
+});
+
+test('the options on a page are the ones the command takes', async () => {
+  for (const name of ['data', 'finance', 'forecast']) {
+    const { ALLOWED } = await import(`../src/commands/${name}.mjs`);
+    assert.deepEqual(Object.keys(ALLOWED).sort(), Object.keys(HELP[name].subs).sort());
+    for (const [sub, allowed] of Object.entries(ALLOWED)) {
+      const written = (HELP[name].subs[sub].options || []).flatMap(([flag]) => [...flag.matchAll(/--([a-z-]+)/g)].map((m) => m[1]));
+      assert.deepEqual([...new Set(written)].sort(), [...allowed].sort(), `${name} ${sub}`);
+    }
+  }
+});
+
 test('the CLI prints the page it was asked for, under the name it is called by', () => {
   for (const args of [['refs', 'note'], ['assets', 'find'], ['doctor']]) {
     const page = `${renderPage(args, findPage(args).node)}\n`;

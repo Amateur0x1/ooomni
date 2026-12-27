@@ -125,6 +125,7 @@ def scan(a):
             if not p.is_file() or ext not in AUDIO | IMAGE | VIDEO: continue
             rel = p.relative_to(OMNI).as_posix(); st = p.stat(); seen += 1
             r = A.get(rel)
+            if r: r.pop('missing', None)  # it is back
             if r and r.get('bytes') == st.st_size and r.get('mtime') == int(st.st_mtime): continue
             h = sha1(p)
             if not r and h in by_sha and not (OMNI / by_sha[h]).exists():  # moved or renamed: keep its tags
@@ -211,7 +212,7 @@ p.add_argument('--license'); p.add_argument('--max-dur', type=float); p.add_argu
 p = sp.add_parser('todo'); p.set_defaults(f=lambda a: find(argparse.Namespace(words=[], account=None, kind=None, tag=None, license=None, max_dur=None, min_dur=None, untagged=True)))
 p = sp.add_parser('show'); p.add_argument('path'); p.set_defaults(f=show)
 p = sp.add_parser('tag'); p.add_argument('path'); p.add_argument('ops', nargs='+'); p.set_defaults(f=tag)
-p = sp.add_parser('set'); p.add_argument('path'); p.add_argument('field'); p.add_argument('value'); p.set_defaults(f=setf)
+p = sp.add_parser('set'); p.add_argument('path'); p.add_argument('field', choices=['title', 'tags', 'use', 'mood', 'note', 'credit', 'license', 'account', 'used_in']); p.add_argument('value'); p.set_defaults(f=setf)
 p = sp.add_parser('apply'); p.add_argument('file'); p.set_defaults(f=apply)
 p = sp.add_parser('used'); p.add_argument('path'); p.add_argument('post'); p.set_defaults(f=used)
 a = ap.parse_args(); a.f(a)

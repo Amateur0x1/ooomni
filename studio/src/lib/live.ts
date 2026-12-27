@@ -37,6 +37,7 @@ export function useLive(onReconnect: () => void) {
         if (lost) refresh.current()
         lost = false
       })
+      source.addEventListener('sync-job', (e) => window.dispatchEvent(new CustomEvent('studio:sync-job', { detail: JSON.parse((e as MessageEvent).data) })))
       source.onerror = () => {
         lost = true
         setOffline(true)

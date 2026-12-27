@@ -14,7 +14,8 @@ import {
   formatNumber, formatTime, publishMs, MAIN_METRICS, sumMetric,
   type MetricKey, type WorkItem,
 } from '@/lib/analytics'
-import { dailyGains, lastGain, pointsOf, publishBuckets, totalTrend, UNIT_LABELS, type Unit } from '@/lib/dashboard'
+import { pointsOf, publishBuckets, totalTrend, UNIT_LABELS } from '@/lib/dashboard'
+import { dailyGains, lastGain, syncedPlatform, type Unit } from '../../../src/data/gains.mjs' // 和 ooomni data 用同一套规则
 import { assetFolderLabel, PLATFORMS } from '@/lib/platformAssets'
 import { boundPlatforms, useAnalytics } from '@/lib/useAnalytics'
 import { cancelAnalyticsSync, startPostSync, type ExtensionPlatform } from '@/lib/xhsExtensionBridge'
@@ -96,15 +97,7 @@ export function Dashboard({
   const only = current !== 'all' ? current : withData.length === 1 ? withData[0] : null
   const metricLabel = MAIN_METRICS.find((m) => m.key === metric)?.label || ''
 
-  const synced = (p: ExtensionPlatform, key: MetricKey) => {
-    const times = new Map((data.platforms[p]?.items || []).map((i) => [`${p}:${i.id}`, publishMs(i.publishTime)]))
-    return {
-      syncs: (data.trends[p] || []).map((t) => t.at),
-      items: Object.entries(data.itemTrends)
-        .filter(([id]) => id.startsWith(`${p}:`))
-        .map(([id, t]) => ({ published: times.get(id) || 0, points: pointsOf(t, key) })),
-    }
-  }
+  const synced = (p: ExtensionPlatform, key: MetricKey) => syncedPlatform(data, p, key, publishMs)
   // 和上一次同步比；只算两次都有数字的平台
   const delta = (key: MetricKey | 'followers') => {
     const diffs = scope.flatMap((p) => {

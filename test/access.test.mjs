@@ -50,8 +50,8 @@ after(() => {
   fs.rmSync(tmp, { recursive: true, force: true })
 })
 
-const API = ['/api/projects', '/api/references', '/api/analytics?projectId=demo', '/api/finance?projectId=demo', '/api/forecast?projectId=demo', '/api/files?projectId=demo&postId=M01']
-const WRITES = ['/api/analytics/sync', '/api/publish-config', '/api/schedule', '/api/assets', '/api/skills', '/api/finance', '/api/forecast', '/api/posts', '/api/research', '/api/collect/start', '/api/publish-grant']
+const API = ['/api/projects', '/api/sync-job', '/api/references', '/api/analytics?projectId=demo', '/api/finance?projectId=demo', '/api/forecast?projectId=demo', '/api/files?projectId=demo&postId=M01']
+const WRITES = ['/api/analytics/sync', '/api/sync-job', '/api/sync-job/report', '/api/publish-config', '/api/schedule', '/api/assets', '/api/skills', '/api/finance', '/api/forecast', '/api/posts', '/api/research', '/api/collect/start', '/api/publish-grant']
 
 test('别的网页、别的插件、本机其他端口：读写都是 403', async () => {
   for (const origin of ['https://evil.example', 'null', 'http://localhost:5173', 'chrome-extension://aaaabbbbccccddddeeeeffffgggghhhh', XHS, `${SELF}.evil.example`]) {

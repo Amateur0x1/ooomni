@@ -139,6 +139,7 @@ AI 从 `ooomni status` 开始就行，每一层都有 `--help`。
 | `assets` | 找音效、音乐、图片，打标签 |
 | `skill` | 看沉淀下来的做法；让 AI 工具认识 Ooomni |
 | `research` | 查搜索词、Reddit 和 App Store 评论 |
+| `data` | 看各平台的数据、每天新增、哪条最好；`data sync` 让浏览器插件去同步 |
 | `forecast` | 发布前猜播放量，之后对答案 |
 | `finance` | 记账号的投入和收入 |
 | `update` | 更新到最新版，失败会退回旧版 |

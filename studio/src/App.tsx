@@ -45,6 +45,7 @@ import { TopicsPage } from '@/components/TopicsPage'
 import { saveReferenceAccounts, type ResearchReport } from '@/lib/research'
 import { Markdown } from '@/components/Markdown'
 import { useLive } from '@/lib/live'
+import { useSyncJobs } from '@/lib/syncJobs'
 import { Dashboard } from '@/components/Dashboard'
 import { SkillsPage, type SkillItem } from '@/components/SkillsPage'
 import { OwnerSelect } from '@/components/OwnerSelect'
@@ -253,6 +254,7 @@ export default function App() {
       setLoading(false)
     }
   }
+  useSyncJobs()
   const { offline, updateReady } = useLive(() => void loadData().catch(() => {}))
 
   useEffect(() => {
