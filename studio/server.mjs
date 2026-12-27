@@ -4,10 +4,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createAccess } from './access.mjs'
 import { createAccounts } from './account.mjs'
-import { createAnalytics } from './analytics.mjs'
+import { createAnalytics, PLATFORM_KEYS } from './analytics.mjs'
 import { handleResearch, listReports } from './research.mjs'
 import { handleCollect } from './collect.mjs'
 import { createLive } from './live.mjs'
+import { createSyncJobs } from './syncjobs.mjs'
 import { EXTENSION_DIR, handleExtension } from './extension.mjs'
 import { DIST_DIR, serveIndex } from './page.mjs'
 import { scanSkills, setSkillOwner } from './skills.mjs'
@@ -745,7 +746,8 @@ function isStale() {
   })
 }
 
-const handleLive = createLive({ distDir: DIST_DIR })
+const live = createLive({ distDir: DIST_DIR, pendingJob: () => (syncJobs.active() ? syncJobs.current() : null) })
+const syncJobs = createSyncJobs({ home: OMNI_ROOT, platformKeys: PLATFORM_KEYS, hasAccount: (id) => mediaAccounts().includes(id), announce: live.announce })
 
 const server = http.createServer((req, res) => {
   let urlObj
@@ -791,7 +793,8 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ app: 'ooomni' }))
     return
   }
-  if (handleLive(req, res, pathname)) return
+  if (live.handle(req, res, pathname)) return
+  if (syncJobs.handle(req, res, pathname)) return
   if (handleExtension(req, res, pathname)) return
   if (handleResearch(req, res, pathname, urlObj.searchParams, { mediaRoot: OMNI_MEDIA_ROOT, refsRoot: OMNI_REFS_ROOT })) return
   if (accounts.handle(req, res, pathname, urlObj.searchParams)) return

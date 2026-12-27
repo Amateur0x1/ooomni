@@ -23,6 +23,7 @@ Ooomni 是装在用户电脑上的自媒体工作台。你用命令行 `ooomni` 
 | 写文案 | `ooomni show` 读完稿子，再写进作品里各平台的文件夹。每个平台单独写，不要一份照抄 |
 | 沿用以前的做法 | `ooomni skill list`，再用 `ooomni skill show <名字>` 读合适的那份 |
 | 找音效、音乐、图片 | 先用 `ooomni assets find <词>` 找自己的素材库，没有再去外面找，并看清授权 |
+| 看数据：播放、每天新增、哪条好 | `ooomni data show`、`ooomni data posts --sort views`。数字旧了，先跟用户说浏览器会自己开几个标签页，再运行 `ooomni data sync` |
 | 猜播放量、复盘 | `ooomni forecast --help` |
 | 记收入和支出 | `ooomni finance --help` |
 | 自己看、自己改 | `ooomni studio`，会在浏览器里打开工作台 |

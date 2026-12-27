@@ -6,7 +6,7 @@ import { CMD, mediaRoot } from '../workspace.mjs';
 import { createForecasts, PLATFORMS } from '../forecast/forecast.mjs';
 
 const OPTIONS = { account: { type: 'string', short: 'a' }, platform: { type: 'string', short: 'p' }, why: { type: 'string' }, me: { type: 'boolean' }, json: { type: 'boolean' } };
-const ALLOWED = { brief: ['account', 'platform', 'json'], add: ['account', 'platform', 'why', 'me'], list: ['account', 'json'], lesson: ['account', 'platform'] };
+export const ALLOWED = { brief: ['account', 'platform', 'json'], add: ['account', 'platform', 'why', 'me'], list: ['account', 'json'], lesson: ['account', 'platform'] };
 /** The synced numbers are read by Studio's own code, so both always agree on them. */
 function open() {
   const root = mediaRoot();
@@ -14,7 +14,7 @@ function open() {
 }
 
 const said = (g) => (!g ? '没猜' : g.hidden ? '猜了（你猜完才给看）' : g.late ? '发布后才猜，不算' : `${g.views}${g.off ? `（差 ${g.off.toFixed(1)} 倍，${g.off <= 1.5 ? '准' : '不准'}）` : ''}`);
-const STATE = { waiting: '还没发', live: '发了，没满 7 天', due: '满 7 天了，等用户在 Studio 同步', settled: '有结果' };
+const STATE = { waiting: '还没发', live: '发了，没满 7 天', due: `满 7 天了，同步一次就有结果（${CMD} data sync）`, settled: '有结果' };
 const line = (r) => [r.item, PLATFORMS[r.platform], STATE[r.state], `AI ${said(r.ai)}`, `用户 ${said(r.me)}`, r.actual ? `实际 ${r.actual.views}（第 ${r.actual.day} 天）` : r.now ? `目前 ${r.now.views}（第 ${r.now.day} 天）` : '', r.title].filter(Boolean).join('\t');
 const leaning = (s) => (!s.count ? '还没有结果' : `${s.count} 条有结果，一般差 ${s.off.toFixed(1)} 倍，${s.lean > 1.15 ? `习惯猜高 ${s.lean.toFixed(1)} 倍` : s.lean < 0.87 ? `习惯猜低 ${(1 / s.lean).toFixed(1)} 倍` : '没有明显偏高偏低'}`);
 
