@@ -420,11 +420,11 @@ export function XhsPublishDialog({
             }
           : null
 
-      // B站 首页推荐用 4:3，个人空间用 16:9：有 4:3 封面就分开传，没有则由插件勾「双比例同步改动」
+      // B站（16:9 + 4:3）与抖音（竖 3:4 + 横 4:3）均支持双比例封面
       const landscapeUrl =
-        platform === 'bilibili' && mode === 'video'
-          ? post.publishConfig?.bilibili?.coverUrlLandscape ||
-            allImages.find((img) => img.subdir === 'bilibili' && /4x3/i.test(img.name))?.url ||
+        (platform === 'bilibili' || platform === 'douyin') && mode === 'video'
+          ? post.publishConfig?.[platform]?.coverUrlLandscape ||
+            allImages.find((img) => img.subdir === platform && /横版|4x3|landscape/i.test(img.name))?.url ||
             ''
           : ''
       const coverFileLandscape =

@@ -880,13 +880,79 @@
     return true
   }
 
+  /**
+   * 抖音封面弹窗有「设置竖封面 (3:4)」和「设置横封面 (4:3)」两个步骤；
+   * 左侧「AI封面 -> 生成参考图」也有一个隐藏 file input，必须限定在 selectArea- 内上传。
+   * 返回 false 表示没能确认换好，调用方不要点「完成」，把弹窗留给用户。
+   */
+  async function applyDouyinDualCover(modal, verticalCover, horizontalCover, sel, warnings) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    const until = async (fn, ms) => {
+      const start = Date.now()
+      while (Date.now() - start < ms) {
+        if (cancelled) return null
+        const v = fn()
+        if (v) return v
+        await wait(150)
+      }
+      return null
+    }
+    const findStep = (label) =>
+      [...modal.querySelectorAll(sel.stepSelector)].find((el) => (el.innerText || '').trim() === label)
+    const isStepActive = (el) => Boolean(el && String(el.className || '').includes(sel.activeClassPart))
+    const activateStep = async (label) => {
+      const step = findStep(label)
+      if (!step) return false
+      if (!isStepActive(step)) {
+        step.click()
+        const ok = await until(() => isStepActive(findStep(label)), 3000)
+        if (!ok) return false
+        await wait(500)
+      }
+      return true
+    }
+    const uploadInStep = async (file) => {
+      const input = await until(() => modal.querySelector(sel.inputSelector), 4000)
+      if (!input) return false
+      const dt = new DataTransfer()
+      dt.items.add(file)
+      input.files = dt.files
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      await wait(1800)
+      return true
+    }
+
+    if (findStep(sel.verticalText)) {
+      await activateStep(sel.verticalText)
+    }
+    if (!(await uploadInStep(verticalCover))) {
+      warnings.push('已打开抖音封面弹窗，但未定位到竖版封面上传框，弹窗已保留，请手动选图')
+      return false
+    }
+
+    if (horizontalCover) {
+      if (!(await activateStep(sel.horizontalText))) {
+        warnings.push('抖音竖版封面已上传，但未切换到「设置横封面」，弹窗已保留，请手动上传横版封面')
+        return false
+      }
+      if (!(await uploadInStep(horizontalCover))) {
+        warnings.push('抖音竖版封面已上传，但未定位到横版封面上传框，弹窗已保留，请手动选图')
+        return false
+      }
+    }
+
+    return true
+  }
+
   async function applyVideoCoverIfProvided(stagingDir, task, selectors, warnings) {
     if (!task.coverFile || task.mode !== 'video') return
     try {
       const stagedCover = await stageFileToOpfs(stagingDir, task.coverFile, 99, 1, task)
       const dual = selectors.coverDualRatio
+      const dualSteps = selectors.coverDualSteps
       const stagedCover43 =
-        dual && task.coverFileLandscape
+        (dual || dualSteps) && task.coverFileLandscape
           ? await stageFileToOpfs(stagingDir, { ...task.coverFileLandscape, name: `4x3-${task.coverFileLandscape.name}` }, 98, 1, task)
           : null
       const triggerSelectors = Array.isArray(selectors.coverTriggerSelectors) ? selectors.coverTriggerSelectors : []
@@ -968,10 +1034,23 @@
         })())
       if (isDualModal && !(await applyBilibiliDualCover(modal, stagedCover, stagedCover43, dual, warnings))) return
 
+      const isDouyinDualModal =
+        !isDualModal &&
+        dualSteps &&
+        (await (async () => {
+          const start = Date.now()
+          while (Date.now() - start < 3000) {
+            if (modal.querySelector(dualSteps.inputSelector)) return true
+            await new Promise((r) => setTimeout(r, 200))
+          }
+          return false
+        })())
+      if (isDouyinDualModal && !(await applyDouyinDualCover(modal, stagedCover, stagedCover43, dualSteps, warnings))) return
+
       const findCoverInputInModal = () => {
         if (Array.isArray(selectors.coverFileInput)) {
           for (const sel of selectors.coverFileInput) {
-            const el = document.querySelector(sel)
+            const el = modal.querySelector(sel) || document.querySelector(sel)
             if (el) return el
           }
         }
@@ -981,7 +1060,7 @@
         )
       }
 
-      if (!isDualModal) {
+      if (!isDualModal && !isDouyinDualModal) {
         // If modal doesn't already expose an image file input, switch to 「上传封面 / 本地上传」 tab (e.g. Douyin)
         let coverInput = findCoverInputInModal()
         if (!coverInput) {
@@ -1033,7 +1112,11 @@
           if (btn) {
             btn.click()
             confirmed = true
-            await new Promise((r) => setTimeout(r, 700))
+            const closeStart = Date.now()
+            while (Date.now() - closeStart < 5000) {
+              if (!document.contains(modal) || getComputedStyle(modal).display === 'none') break
+              await new Promise((r) => setTimeout(r, 250))
+            }
             break
           }
         }
