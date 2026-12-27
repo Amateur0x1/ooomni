@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.5...ooomni-v0.1.6) (2026-12-27)
+
+
+### Features
+
+* creator-friendly clipper UX on feed pages and clean YouTube descriptions ([f962236](https://github.com/Amateur0x1/ooomni/commit/f962236db2f79f88da751174be50f1ce5ab10372))
+* 按自媒体逻辑优化剪藏侧边栏（列表页引导 + 去技术黑话 + YouTube 正文清理） ([cd57525](https://github.com/Amateur0x1/ooomni/commit/cd5752515790645ddc014855890c5a564c49ff85))
+
 ## [0.1.5](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.4...ooomni-v0.1.5) (2026-12-27)
 
 
