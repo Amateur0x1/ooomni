@@ -23,17 +23,15 @@ Ooomni 想把这条路接起来：
 **不用懂编程。** 把下面这段话整个复制，发给能在你电脑上运行命令的 AI（比如 Claude Code、Codex），它会一步步带你装好：
 
 ```text
-帮我在这台电脑上安装 Ooomni，项目地址：https://github.com/Amateur0x1/ooomni
+帮我在这台电脑上安装 Ooomni，说明在这里：https://github.com/Amateur0x1/ooomni
 
 我可能不懂编程，请用大白话告诉我每一步在做什么。出错了先解释原因，再处理。
 
-1. 先读仓库的 README。
-2. 检查有没有 Git 和 Node.js 20 或更新的版本（npm 会跟 Node.js 一起装好）。缺什么先告诉我，我同意了再装。
-3. 问我程序放在哪个文件夹，默认是用户目录下的 ooomni，然后用 git clone 下载到那里。
-4. 在程序文件夹里依次运行 npm install、npm run build、npm link。我在国内的话，npm install 后面加上 --registry=https://registry.npmmirror.com，只对这一次生效，不要改我电脑上的 npm 设置。不要用 sudo，遇到权限问题先跟我说。
-5. 运行 ooomni studio。它会留在后台，并在浏览器里打开网页。
-6. 告诉我接下来在网页里做三件事：选放内容的文件夹、装浏览器插件、新建账号。这些由我来点，我卡住了你再帮我。
-7. 等我说好了，再运行 ooomni doctor 和 ooomni status，确认能用。然后问我要不要让你以后在哪里都认识 Ooomni，我同意了再运行 ooomni skill install。最后告诉我第一步可以做什么。
+1. 检查有没有 Node.js 20 或更新的版本（npm 会跟它一起装好）。没有就先告诉我，我同意了再装。
+2. 运行 npm install -g ooomni。我在国内的话，后面加上 --registry=https://registry.npmmirror.com，只对这一次生效，不要改我电脑上的 npm 设置。不要用 sudo，提示没有权限就先跟我说，再照 README 里「提示没有权限」处理。
+3. 运行 ooomni studio。它会留在后台，并在浏览器里打开网页。
+4. 告诉我接下来在网页里做三件事：选放内容的文件夹、装浏览器插件、新建账号。这些由我来点，我卡住了你再帮我。
+5. 等我说好了，再运行 ooomni doctor 和 ooomni status，确认能用。然后问我要不要让你以后在哪里都认识 Ooomni，我同意了再运行 ooomni skill install。最后告诉我第一步可以做什么。
 ```
 
 ### 需要准备什么
@@ -41,7 +39,6 @@ Ooomni 想把这条路接起来：
 | | 用来做什么 |
 |---|---|
 | [Node.js](https://nodejs.org/zh-cn) 20 或更新 | 运行 Ooomni。选网站上的 LTS 版本，npm 已经包含在里面 |
-| [Git](https://git-scm.com/downloads) | 下载和更新程序 |
 | Chrome 浏览器 | 打开 Studio，安装插件 |
 | Python 3（可选） | 只有整理素材库（`ooomni assets`）要用 |
 | ffmpeg（可选） | 只有收藏画面和声音分开的视频时要用 |
@@ -52,11 +49,7 @@ Studio 是一个 React 网页，只在你自己的电脑上运行。你不需要
 ### 自己动手装
 
 ```bash
-git clone https://github.com/Amateur0x1/ooomni.git
-cd ooomni
-npm install
-npm run build
-npm link
+npm install -g ooomni
 ooomni studio
 ```
 
@@ -66,10 +59,10 @@ ooomni studio
 
 ### 在国内安装（走镜像）
 
-npm 官方源在国内可能很慢，可以换成 [npmmirror 镜像](https://npmmirror.com)。把上面的 `npm install` 换成这条，其他步骤不变：
+npm 官方源在国内可能很慢，可以换成 [npmmirror 镜像](https://npmmirror.com)：
 
 ```bash
-npm install --registry=https://registry.npmmirror.com
+npm install -g ooomni --registry=https://registry.npmmirror.com
 ```
 
 地址只对这一次生效，不会改你电脑上的 npm 设置。更新的时候也一样，在前面加上镜像地址（macOS 和 Linux）：
@@ -79,8 +72,19 @@ npm_config_registry=https://registry.npmmirror.com ooomni update
 ```
 
 - **每次都想走镜像**：运行 `npm config set registry https://registry.npmmirror.com`。这会影响你电脑上所有用 npm 的项目，想改回来就运行 `npm config delete registry`。
+- **刚出的新版本**：镜像可能要晚一会儿才有。
 - **Node.js 下载慢**：也可以从[镜像](https://npmmirror.com/mirrors/node/)下载，选 20 或更新的版本。
-- **GitHub 打不开**：npm 镜像只管依赖，程序本身还是从 GitHub 下载，这一步需要能连上 GitHub。
+
+### 提示没有权限
+
+macOS 上看到 `EACCES`，是因为 npm 想写进系统文件夹。不用 `sudo`，让 npm 改放到你自己的文件夹里就行：
+
+```bash
+npm config set prefix ~/.npm-global
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.zshrc
+```
+
+关掉终端重新打开，再装一次。
 
 目前主要在 macOS 上使用，Windows 和 Linux 还没有完整测试。
 
@@ -167,15 +171,18 @@ AI 从 `ooomni status` 开始就行，每一层都有 `--help`。
 
 - [ ] Studio「今天」：等你决定的事都在这里
 - [ ] AI 做到一半，能停下来等你点头
-- [ ] 发布到 npm：一条命令装好，国内也能直接从镜像装，不用再连 GitHub
 - [ ] 在 Windows 和 Linux 上完整测试
 
 ## 改代码
 
 ```bash
+git clone https://github.com/Amateur0x1/ooomni.git
+cd ooomni
+npm install
+npm run build        # 打包 Studio 网页
+npm link             # 让 ooomni 命令用这份代码
 npm test             # 测试
 npm run typecheck    # 检查类型
-npm run build        # 打包 Studio 网页
 ```
 
 `src/` 是命令行，`studio/` 是工作台（`*.mjs` 是后台，`src/` 是网页），`extension/` 是浏览器插件，`demo/` 是录演示视频的脚本（`node demo/record.mjs`，在 Mac 上用，需要 Chrome 和 ffmpeg）。
