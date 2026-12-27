@@ -19,6 +19,7 @@ import {
   Plug,
   Puzzle,
   RefreshCw,
+  Star,
   Sun,
   Wallet,
   WandSparkles,
@@ -26,8 +27,13 @@ import {
 } from 'lucide-react'
 import { ContactDialog } from '@/components/ContactDialog'
 import { Button } from '@/components/ui/button'
+import { REPO_URL } from '@/lib/project'
 import { springLayout } from '@/lib/spring'
 import { cn } from '@/lib/utils'
+
+const FOCUS = 'cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const SUPPORT = `flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-xs font-medium hover:border-primary/50 hover:bg-accent/60 ${FOCUS}`
+const SUPPORT_ICON = `flex h-9 w-9 items-center justify-center rounded-lg hover:bg-accent ${FOCUS}`
 
 export interface SidebarAccount {
   id: string
@@ -467,7 +473,17 @@ function SidebarBody({
         {item('extension', '浏览器插件', Puzzle, extensionTodo ? '去看看' : undefined)}
       </nav>
 
-      <div className={cn('flex shrink-0 gap-1 border-t border-border p-3', collapsed && 'flex-col px-3.5 py-2')}>
+      <div className={cn('flex shrink-0 border-t border-border', collapsed ? 'flex-col gap-1 px-3.5 pt-2' : 'gap-2 px-3 pt-3')}>
+        <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="去 GitHub 点个 Star" title="去 GitHub 点个 Star" className={collapsed ? SUPPORT_ICON : SUPPORT}>
+          <Star className="h-4 w-4 shrink-0 text-primary" />
+          {!collapsed && '点个 Star'}
+        </a>
+        <button type="button" onClick={onContact} aria-label="联系作者和反馈" title="联系作者和反馈" className={collapsed ? SUPPORT_ICON : SUPPORT}>
+          <MessageCircle className="h-4 w-4 shrink-0 text-primary" />
+          {!collapsed && '联系作者'}
+        </button>
+      </div>
+      <div className={cn('flex shrink-0 gap-1', collapsed ? 'flex-col px-3.5 py-1' : 'p-3 pt-2')}>
         <Button
           variant="ghost"
           size={collapsed ? 'icon' : 'sm'}
@@ -478,16 +494,6 @@ function SidebarBody({
         >
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
           {!collapsed && <span className="truncate">刷新内容</span>}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn('text-muted-foreground', !collapsed && 'h-8 w-8')}
-          onClick={onContact}
-          aria-label="反馈与联系"
-          title="反馈与联系"
-        >
-          <MessageCircle className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"

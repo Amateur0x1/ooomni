@@ -22,36 +22,48 @@ export function ContactDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={ref}
-      aria-label="反馈与联系"
+      aria-label="联系作者和反馈"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
       className="m-auto w-[min(30rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex max-h-[88vh] flex-col">
         <header className="flex items-center border-b border-border px-5 py-4">
-          <h2 className="flex-1 text-base font-bold">反馈与联系</h2>
+          <h2 className="flex-1 text-base font-bold">联系作者和反馈</h2>
           <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="关闭" onClick={() => ref.current?.close()}>
             <X className="h-4 w-4" />
           </Button>
         </header>
 
         <div className="space-y-5 overflow-y-auto p-5">
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Star className="h-5 w-5 shrink-0 text-primary" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">去 GitHub 点个 Star</span>
-              <span className="block text-xs text-muted-foreground">觉得好用就点一个，让更多人看到</span>
-            </span>
-            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </a>
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="flex items-center gap-2">
+                <img src={AUTHOR.avatar} alt="" className="h-9 w-9 rounded-full" />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{AUTHOR.name}</span>
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground"><PlatformLogo platform="xhs" />小红书</span>
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">用得不顺，或者想聊聊，小红书扫码找我。</p>
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(AUTHOR.xhsId)
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 2000)
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-primary hover:underline"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? '复制好了' : `小红书号 ${AUTHOR.xhsId}`}
+              </button>
+            </div>
+            <img src={AUTHOR.xhsQr} alt={`${AUTHOR.name}的小红书二维码`} className="h-36 w-36 shrink-0 rounded-xl bg-white" />
+          </div>
 
           <form
-            className="space-y-3"
+            className="space-y-3 border-t border-border pt-5"
             onSubmit={(e) => {
               e.preventDefault()
               window.open(issueUrl(kind, title, detail), '_blank', 'noopener')
@@ -81,31 +93,19 @@ export function ContactDialog({ onClose }: { onClose: () => void }) {
             </div>
           </form>
 
-          <div className="flex items-center gap-4 border-t border-border pt-5">
-            <div className="min-w-0 flex-1 space-y-2">
-              <p className="flex items-center gap-2">
-                <img src={AUTHOR.avatar} alt="" className="h-9 w-9 rounded-full" />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{AUTHOR.name}</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground"><PlatformLogo platform="xhs" />小红书</span>
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground">没有 GitHub 账号，或者想聊聊，用小红书扫码找我。</p>
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(AUTHOR.xhsId)
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 2000)
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-primary hover:underline"
-              >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? '复制好了' : `小红书号 ${AUTHOR.xhsId}`}
-              </button>
-            </div>
-            <img src={AUTHOR.xhsQr} alt={`${AUTHOR.name}的小红书二维码`} className="h-36 w-36 shrink-0 rounded-xl bg-white" />
-          </div>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Star className="h-5 w-5 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">去 GitHub 点个 Star</span>
+              <span className="block text-xs text-muted-foreground">觉得好用就点一个，让更多人看到</span>
+            </span>
+            <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </a>
         </div>
       </div>
     </dialog>
