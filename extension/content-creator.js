@@ -609,20 +609,57 @@
             selectors.declarationSelect || ['.declaration-control .d-select-wrapper', '.declaration-control .d-select'],
           )
           if (trigger) {
-            const currentText = (trigger.innerText || '').trim()
-            if (!currentText.includes(aiLabel)) {
-              trigger.click()
-              await new Promise((r) => setTimeout(r, 450))
-              const dropdown = document.querySelector(selectors.declarationDropdown || '.declaration-drop-down') || document
-              const opt =
-                [...dropdown.querySelectorAll('.d-grid-item, .d-option, li, div')].find(
-                  (el) => el.offsetParent !== null && (el.innerText || '').trim() === aiLabel,
-                ) || findClickableByExactText(aiLabel, dropdown)
-              if (opt) {
+            const getSelectedText = () => (trigger.innerText || '').trim()
+            const openDeclarationDropdown = async () => {
+              trigger.scrollIntoView({ block: 'center', behavior: 'instant' })
+              trigger.focus?.()
+              trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
+              trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+              trigger.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true }))
+              trigger.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }))
+              trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+              const start = Date.now()
+              while (Date.now() - start < 3000) {
+                const dd = [...document.querySelectorAll(selectors.declarationDropdown || '.declaration-drop-down')].find(
+                  (el) => getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden',
+                )
+                if (dd) return dd
+                await new Promise((r) => setTimeout(r, 120))
+              }
+              return null
+            }
+
+            if (!getSelectedText().includes(aiLabel)) {
+              let applied = false
+              for (let attempt = 0; attempt < 2 && !applied; attempt += 1) {
+                const dropdown = await openDeclarationDropdown()
+                if (!dropdown) continue
+                const opt =
+                  [...dropdown.querySelectorAll('.d-option-content')].find(
+                    (el) => (el.innerText || el.textContent || '').trim() === aiLabel,
+                  ) ||
+                  [...dropdown.querySelectorAll('.d-option-name')].find(
+                    (el) => (el.innerText || el.textContent || '').trim() === aiLabel,
+                  )?.closest('.d-option-content') ||
+                  null
+                if (!opt) continue
                 opt.click()
-                await new Promise((r) => setTimeout(r, 350))
-              } else {
-                warnings.push(`未在内容类型声明下拉框中找到「${aiLabel}」，请手动选择`)
+                const waitStart = Date.now()
+                while (Date.now() - waitStart < 2500) {
+                  if (getSelectedText().includes(aiLabel)) {
+                    applied = true
+                    break
+                  }
+                  await new Promise((r) => setTimeout(r, 150))
+                }
+              }
+              if (!applied) {
+                const actual = getSelectedText()
+                warnings.push(
+                  actual
+                    ? `内容类型声明当前为「${actual}」，未成功选为「${aiLabel}」，请手动核对`
+                    : `未能在内容类型声明下拉框中选中「${aiLabel}」，请手动选择`,
+                )
               }
             }
           } else {
@@ -1113,7 +1150,7 @@
             btn.click()
             confirmed = true
             const closeStart = Date.now()
-            while (Date.now() - closeStart < 5000) {
+            while (Date.now() - closeStart < 8000) {
               if (!document.contains(modal) || getComputedStyle(modal).display === 'none') break
               await new Promise((r) => setTimeout(r, 250))
             }
@@ -1716,18 +1753,71 @@
           warnings.push('未自动定位到 B站简介编辑框，已降级为下方一键复制按钮')
         }
 
-        // B站标签逐个输入 + 回车确认
+        // B站标签逐个输入 + 回车确认（等待异步接口校验完成，兼容慢网环境，避免触发「标签正在请求校验中」）
         const tags = (task.hashtags || []).map((t) => String(t || '').trim().replace(/^#+/, '')).filter(Boolean).slice(0, 10)
         if (tags.length > 0) {
           const tagInput = queryFirst(selectors.tagInput || [])
           if (tagInput) {
+            const getExistingTags = () =>
+              [...document.querySelectorAll('.tag-pre-wrp .label-item-v2-content')].map((el) =>
+                (el.innerText || el.textContent || '').trim(),
+              )
+            const hasPendingToast = () =>
+              [...document.querySelectorAll('.bcc-message, [class*="toast"], [class*="message"]')].some(
+                (el) => el.offsetParent !== null && /正在请求校验中/.test(el.innerText || ''),
+              )
+            const failedTags = []
+
             for (const tag of tags) {
               if (cancelled) break
-              tagInput.focus()
-              setNativeInputValue(tagInput, tag)
-              tagInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }))
-              tagInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }))
-              await new Promise((r) => setTimeout(r, 250))
+              if (getExistingTags().includes(tag)) continue
+
+              let added = false
+              for (let attempt = 0; attempt < 2 && !added; attempt += 1) {
+                // 若上一条仍在校验中，先等提示消失再输入
+                const busyWaitStart = Date.now()
+                while (hasPendingToast() && Date.now() - busyWaitStart < 6000) {
+                  if (cancelled) break
+                  await new Promise((r) => setTimeout(r, 250))
+                }
+                if (cancelled) break
+
+                const beforeCount = getExistingTags().length
+                tagInput.focus()
+                setNativeInputValue(tagInput, tag)
+                // B站只监听 keydown Enter；不要再发 keyup Enter 避免重复触发校验
+                tagInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }))
+
+                const waitStart = Date.now()
+                let sawBusyToast = false
+                while (Date.now() - waitStart < 10000) {
+                  if (cancelled) break
+                  const currentTags = getExistingTags()
+                  if ((currentTags.length > beforeCount || currentTags.includes(tag)) && (tagInput.value || '') === '') {
+                    added = true
+                    break
+                  }
+                  if (hasPendingToast()) {
+                    sawBusyToast = true
+                    break
+                  }
+                  await new Promise((r) => setTimeout(r, 120))
+                }
+
+                if (!added && sawBusyToast) {
+                  await new Promise((r) => setTimeout(r, 1200))
+                }
+              }
+
+              if (added) {
+                await new Promise((r) => setTimeout(r, 250))
+              } else {
+                failedTags.push(tag)
+              }
+            }
+
+            if (failedTags.length > 0) {
+              warnings.push(`B站有 ${failedTags.length} 个标签未能自动确认（${failedTags.join('、')}），请手动补填`)
             }
           } else {
             warnings.push('未定位到 B站标签输入框，请手动填入标签')
