@@ -41,6 +41,6 @@ Ooomni 是装在用户电脑上的自媒体工作台。你用命令行 `ooomni` 
 
 ## 还没安装
 
-运行 `ooomni --version` 没有反应，就是还没装。先问用户要不要装，同意了再读 https://github.com/Amateur0x1/ooomni 的 README，照「怎么用」一步步来。用户可能不懂编程，用大白话说每一步在做什么。
+运行 `ooomni --version` 没有反应，就是还没装。先问用户要不要装，同意了再运行 `npm install -g ooomni`（要 Node.js 20 或更新），然后运行 `ooomni studio`。国内慢就在安装命令后面加 `--registry=https://registry.npmmirror.com`。遇到问题看 https://github.com/Amateur0x1/ooomni 的 README。用户可能不懂编程，用大白话说每一步在做什么。
 
 装好了但提示没有内容文件夹，运行 `ooomni studio`，让用户在网页里选。
