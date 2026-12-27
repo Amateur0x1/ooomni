@@ -4,9 +4,9 @@
 
 *A local-first content studio for one person: AI does the work, you make the calls.*
 
-[![Ooomni 演示：选文件夹、装插件、新建账号、记灵感、写稿、排期、看数据](docs/demo.gif)](docs/demo.mp4)
+[![Ooomni 演示：选文件夹、装插件、新建账号、记灵感、写稿、排期、看数据](docs/demo.gif)](https://cdn.jsdelivr.net/gh/Amateur0x1/ooomni@main/docs/demo.mp4)
 
-<sub>点画面看高清视频（53 秒，没有声音）。账号和数据都是演示用的，AI 对话是示意。</sub>
+<sub>点画面看高清视频（55 秒，没有声音）。账号和数据都是演示用的，AI 对话是示意。</sub>
 
 > 🌱 第一版，还在快速变化。更新前先备份你的内容文件夹。
 

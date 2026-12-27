@@ -194,9 +194,14 @@ await card(`<img src="${icon}"><h1>Ooomni</h1><p>一个人的自媒体工作室�
 await sleep(300)
 const shots = []
 let writing = Promise.resolve()
+// 片头不动，Chrome 不一定会给它发帧，所以自己先拍一张
+const first = path.join(frames, '00000.jpg')
+fs.writeFileSync(first, Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 })).data, 'base64'))
+shots.push({ file: first, at: Date.now() / 1000 })
 events.push((m) => {
   if (m.method !== 'Page.screencastFrame') return
   void send('Page.screencastFrameAck', { sessionId: m.params.sessionId }).catch(() => {})
+  if (m.params.metadata.timestamp < shots[0].at + 0.5) return // 刚开录的那一帧可能是黑的
   const file = path.join(frames, `${String(shots.length).padStart(5, '0')}.jpg`)
   shots.push({ file, at: m.params.metadata.timestamp })
   writing = writing.then(() => fs.promises.writeFile(file, Buffer.from(m.params.data, 'base64')))
@@ -302,15 +307,20 @@ await send('Extensions.uninstall', { id: extension }, null).catch(() => {})
 if (problems.length) throw new Error(`页面报错了：\n${problems.join('\n')}`)
 
 // ---- 合成：浏览器只在画面变化时给一帧，按时间补满 ----
-const list = shots.map((s, i) => `file '${s.file}'\nduration ${Math.max(0.001, (shots[i + 1]?.at ?? end) - s.at).toFixed(4)}`)
-fs.writeFileSync(path.join(tmp, 'list.txt'), `${list.join('\n')}\nfile '${shots.at(-1).file}'\n`)
+const even = path.join(tmp, 'even')
+const list = shots.map((s, i) => `file '${path.join(even, path.basename(s.file))}'\nduration ${Math.max(0.001, (shots[i + 1]?.at ?? end) - s.at).toFixed(4)}`)
+fs.writeFileSync(path.join(tmp, 'list.txt'), `${list.join('\n')}\nfile '${path.join(even, path.basename(shots.at(-1).file))}'\n`)
 fs.mkdirSync(OUT, { recursive: true })
 const ffmpeg = (...args) => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`ffmpeg：${r.stderr || r.error}`)
 }
+// 换过页面宽度，每帧大小会差一点。先统一，不然 ffmpeg 会从头计时，丢掉前面的画面
+fs.mkdirSync(even)
+ffmpeg('-i', path.join(frames, '%05d.jpg'), '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0c0a', '-fps_mode', 'passthrough', '-start_number', '0', '-q:v', '2', path.join(even, '%05d.jpg'))
+if (fs.readdirSync(even).length !== shots.length) throw new Error(`录了 ${shots.length} 帧，处理后剩 ${fs.readdirSync(even).length} 帧`)
 const mp4 = path.join(OUT, 'demo.mp4')
-ffmpeg('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-vf', 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0c0a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4)
+ffmpeg('-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-vf', 'fps=30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4)
 const gif = path.join(OUT, 'demo.gif')
 ffmpeg('-i', mp4, '-vf', 'fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', gif)
 const from = shots[0].at
