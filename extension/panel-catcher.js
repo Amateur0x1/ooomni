@@ -20,7 +20,7 @@ function note(text, warn) {
 
 function row(choice, index, list) {
   const label = document.createElement('label')
-  label.className = list === 'images' ? 'catch-img' : 'catch-row'
+  label.className = list === 'images' ? 'catch-img' : 'catch-media-card'
   const box = document.createElement('input')
   box.type = 'checkbox'
   box.checked = Boolean(choice.checked)
@@ -36,14 +36,32 @@ function row(choice, index, list) {
     img.loading = 'lazy'
     label.append(img)
   } else {
+    const preview = document.createElement('div')
+    preview.className = 'catch-media-thumb'
+    const posterUrl = choice.kind === 'video' ? state?.page?.poster : ''
+    if (posterUrl) {
+      const img = document.createElement('img')
+      img.src = posterUrl
+      img.alt = ''
+      img.referrerPolicy = 'no-referrer'
+      preview.append(img)
+    }
+    const badge = document.createElement('span')
+    badge.className = 'catch-media-badge'
+    badge.textContent = choice.kind === 'audio' ? '♪' : '▶'
+    preview.append(badge)
+
+    const info = document.createElement('div')
+    info.className = 'catch-media-info'
     const text = document.createElement('span')
     text.className = 'catch-name'
-    text.textContent = `${choice.playing ? '当前播放 · ' : ''}${choice.label}${choice.name ? ` · ${choice.name}` : ''}`
+    text.textContent = choice.label
     text.title = choice.parts.map((p) => p.url).join('\n')
     const meta = document.createElement('span')
     meta.className = 'catch-size'
-    meta.textContent = size(choice.size)
-    label.append(text, meta)
+    meta.textContent = [size(choice.size), choice.playing ? '当前播放' : ''].filter(Boolean).join(' · ') || (choice.kind === 'audio' ? '音频轨' : '视频文件')
+    info.append(text, meta)
+    label.append(preview, info)
   }
   return label
 }
@@ -150,8 +168,8 @@ async function refresh() {
   else if (list.already) note(`这条已经抓过：${list.already}。再抓会另存一份。`)
   else if (!list.media.length && list.page.hasVideo) note('还没抓到视频。刷新网页、播放几秒，再点「重新读取」。')
   else if (list.page.list) note('勾上想要的图，会存成一条参考。点开单张图再抓，能抓到大图和说明。')
-  else if (list.media.length > 1 && list.media.some((c) => c.kind === 'audio')) note('有画面和声音分开的文件，把两条都勾上会自动合并。')
-  else if (list.media.length > 1) note('已默认勾选一条视频；如果页面里有多个视频片段，可按需勾选。')
+  else if (list.media.length > 1 && list.media.some((c) => c.kind === 'audio')) note('如需下载带声音的视频，请勾选对应的视频和声音，会自动合并。')
+  else if (list.media.length > 0 || list.images.length > 0) note('按需勾选要下载的视频或图片；不勾选可直接只存文字和数据。')
   else note('')
   updateButton()
 }
