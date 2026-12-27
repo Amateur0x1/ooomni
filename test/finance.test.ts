@@ -1,4 +1,4 @@
-import { test, after } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createLedger, parseAmount, summarize } from '../src/finance/ledger.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-finance-'));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const media = path.join(tmp, 'media');
 for (const id of ['a', 'b', 'c', 'd']) fs.mkdirSync(path.join(media, id), { recursive: true });
 const bin = fileURLToPath(new URL('../bin/ooomni.mjs', import.meta.url));

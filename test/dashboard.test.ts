@@ -1,24 +1,10 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
-import { after, test } from 'node:test'
-import { pathToFileURL } from 'node:url'
-import ts from 'typescript'
+import { test } from 'vitest'
 import { dailyGains, lastGain } from '../src/data/gains.mjs'
-
-// 数据页的计算是 TypeScript 写的，转成 js 再测
-const lib = path.join(import.meta.dirname, '../studio/src/lib')
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-dashboard-'))
-after(() => fs.rmSync(tmp, { recursive: true, force: true }))
-for (const name of ['analytics', 'dashboard']) {
-  const { outputText } = ts.transpileModule(fs.readFileSync(path.join(lib, `${name}.ts`), 'utf8'), { compilerOptions: { module: 'esnext', target: 'es2022' } })
-  fs.writeFileSync(path.join(tmp, `${name}.mjs`), outputText.replaceAll('@/lib/analytics', './analytics.mjs').replaceAll('../../../src/data/gains.mjs', new URL('../src/data/gains.mjs', import.meta.url).href))
-}
-const { publishBuckets, totalTrend } = await import(pathToFileURL(path.join(tmp, 'dashboard.mjs')).href)
+import { publishBuckets, totalTrend } from '../studio/src/lib/dashboard.ts'
 
 const at = (day, minute = 0) => new Date(Date.UTC(2026, 11, day, 9, minute)).toISOString()
-const item = (publishTime, views) => ({ publishTime, metrics: { views } })
+const item = (publishTime: string, views: number | null) => ({ publishTime, metrics: { views } }) as any
 
 test('一次同步里各平台先后写入，只算一个点', () => {
   const xhs = [{ at: at(1, 0), value: 100 }, { at: at(2, 0), value: 150 }]

@@ -1,6 +1,6 @@
 // 收进参考库，从抓请求到写进库：真的 Studio + 一个会检查 Referer 的假网站，chrome.* 用假的。
 // 有 ffmpeg 时用真视频，并检查音画合并；没有就用随机字节，只检查传输。
-import test, { after, before } from 'node:test'
+import { test, beforeAll, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import crypto from 'node:crypto'
@@ -48,7 +48,7 @@ globalThis.chrome = {
   declarativeNetRequest: { updateSessionRules: async ({ addRules }) => void (rule = addRules?.[0]) },
 }
 // 浏览器会做的两件事：给 Studio 的请求带上插件的 Origin；按规则改写发给网站的 Referer
-globalThis.fetch = (url, opts = {}) => {
+globalThis.fetch = ((url: any, opts: RequestInit = {}) => {
   const headers = new Headers(opts.headers)
   if (String(url).startsWith('http://127.0.0.1:24900')) {
     headers.set('origin', 'chrome-extension://testid')
@@ -56,9 +56,9 @@ globalThis.fetch = (url, opts = {}) => {
   }
   for (const h of rule?.action.requestHeaders || []) headers.set(h.header, h.value)
   return realFetch(url, { ...opts, headers })
-}
+}) as typeof fetch
 
-const ask = (message) => new Promise((resolve) => listeners.message(message, {}, resolve))
+const ask = (message: any): Promise<any> => new Promise((resolve) => listeners.message(message, {}, resolve))
 const respond = (url, type, extra = {}) =>
   listeners.response({ tabId: 7, type: 'xmlhttprequest', statusCode: 200, url, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Content-Length', value: '500000' }], ...extra })
 async function save(choices, title) {
@@ -73,7 +73,7 @@ async function save(choices, title) {
 const entry = (job) => path.join(refs, job.result.entryName)
 const metaOf = (job) => JSON.parse(fs.readFileSync(path.join(entry(job), 'meta.json'), 'utf8'))
 
-before(async () => {
+beforeAll(async () => {
   if (FF) {
     ff('-f', 'lavfi', '-i', 'testsrc=s=320x180:d=6:r=15', '-f', 'lavfi', '-i', 'sine=d=6', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-g', '15', '-c:a', 'aac', 'full.mp4')
     ff('-i', 'full.mp4', '-an', '-c', 'copy', 'v.mp4')
@@ -118,14 +118,14 @@ before(async () => {
   webBase = `http://127.0.0.1:${web.address().port}`
   page = { title: '(3) 测试 / 视频 - YouTube', url: PAGE, source: 'Example', author: '某人', description: 'd', poster: `${webBase}/cover.jpg`, playing: '', hasVideo: true, images: [] }
 
-  studio = spawn('node', ['server.mjs'], { cwd: STUDIO_DIR, env: { ...process.env, OOOMNI_HOME: path.join(tmp, 'omni'), PORT: STUDIO_PORT, OOOMNI_EXTENSION_ID: 'testid' }, stdio: 'ignore' })
+  studio = spawn('node', ['server.mjs'], { cwd: STUDIO_DIR, env: { ...process.env, OOOMNI_HOME: path.join(tmp, 'omni'), PORT: String(STUDIO_PORT), OOOMNI_EXTENSION_ID: 'testid' }, stdio: 'ignore' })
   for (let i = 0; i < 100; i++) {
     if (await realFetch(`http://127.0.0.1:${STUDIO_PORT}/api/references`).then((r) => r.ok, () => false)) break
     await new Promise((r) => setTimeout(r, 100))
   }
   await import('../extension/catcher.js')
 })
-after(() => {
+afterAll(() => {
   studio?.kill()
   web?.closeAllConnections()
   web?.close()
@@ -159,7 +159,7 @@ test('帖子的作者、正文和数字一起存进参考库', async () => {
 
 test('只留下媒体请求，并去重、去掉分片和范围参数', async () => {
   const { classify } = await import('../extension/catcher.js')
-  const c = (url, type, extra) => classify({ url, type: 'xmlhttprequest', statusCode: 200, responseHeaders: [{ name: 'content-type', value: type }], ...extra })
+  const c = (url: string, type: string, extra?: any) => classify({ url, type: 'xmlhttprequest', statusCode: 200, responseHeaders: [{ name: 'content-type', value: type }], ...extra })
   assert.equal(c('https://a.com/x.js', 'text/javascript'), null)
   assert.equal(c('https://a.com/seg1.ts', 'video/mp2t'), null)
   assert.equal(c('https://a.com/v.mp4', 'text/html'), null)
@@ -209,7 +209,7 @@ test('加密的 m3u8 能解开并拼好', async () => {
   else assert.deepEqual(fs.readFileSync(path.join(entry(job), 'demo.ts')), fs.readFileSync(path.join(site, 'plain')))
 })
 
-test('分开的画面和声音会合并', { skip: !FF && '需要 ffmpeg' }, async () => {
+test.skipIf(!FF)('分开的画面和声音会合并', async () => {
   const pair = await save([file('v.mp4', 'm4s'), { kind: 'audio', parts: [{ type: 'file', url: `${webBase}/a.m4a`, ext: 'm4a' }] }], 'pair')
   assert.equal(pair.status, 'done', pair.message)
   assert.deepEqual([pair.result.files, pair.result.warnings], [['demo.mp4'], []])
@@ -243,13 +243,13 @@ test('失败和取消不留半成品', async () => {
 
 test('别的网页不能往库里写，也不能写到库外面', async () => {
   const u = `http://127.0.0.1:${STUDIO_PORT}/api/collect`
-  const as = (origin) => ({ method: 'POST', headers: origin ? { origin } : {} })
+  const as = (origin?: string) => ({ method: 'POST', headers: origin ? { origin } : {} })
   assert.equal((await realFetch(`${u}/start`, as('https://evil.com'))).status, 403)
   assert.equal((await realFetch(`${u}/start`, as())).status, 403)
   const ext = as('chrome-extension://testid')
   const { id } = await (await realFetch(`${u}/start`, ext)).json()
   for (const name of ['../a.mp4', 'a/b.mp4', 'a.sh', 'meta.json']) {
-    assert.equal((await realFetch(`${u}/chunk?${new URLSearchParams({ id, name, offset: 0 })}`, { ...ext, body: 'x' })).status, 400, name)
+    assert.equal((await realFetch(`${u}/chunk?${new URLSearchParams({ id, name, offset: '0' })}`, { ...ext, body: 'x' })).status, 400, name)
   }
   assert.equal((await realFetch(`${u}/finish?id=../../x`, ext)).status, 404)
   await realFetch(`${u}/cancel?id=${id}`, ext)

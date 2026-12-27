@@ -1,5 +1,5 @@
 // 从一个空文件夹开始，把第一次使用走一遍
-import { after, test } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,11 +8,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-ws-')));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const program = fileURLToPath(new URL('..', import.meta.url));
 const bin = path.join(program, 'bin/ooomni.mjs');
 const { OOOMNI_HOME, OOOMNI_COMMAND, OOOMNI_SKILLS, ...env } = process.env;
-const run = (args, { cwd = tmp, ...extra } = {}) => {
+const run = (args: string[], { cwd = tmp, ...extra }: Record<string, string> = {}) => {
   const r = spawnSync('node', [bin, ...args], { cwd, encoding: 'utf8', env: { ...env, XDG_CONFIG_HOME: path.join(tmp, 'config'), ...extra } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };

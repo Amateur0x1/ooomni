@@ -1,4 +1,4 @@
-import { after, test } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ const driver = path.join(tmp, 'driver.mjs');
 fs.writeFileSync(driver, `import { createService } from ${JSON.stringify(path.join(root, 'src', 'service.mjs'))}
 const s = createService({ name: 'studio', app: 'demo', port: ${PORT}, dir: ${JSON.stringify(path.dirname(state))}, command: [${JSON.stringify(app)}], login: { args: [] } })
 try { await s[process.argv[2]](process.argv[3]) } catch (e) { console.error(e.message); process.exitCode = 1 }`);
-const run = (args, extra = {}) =>
+const run = (args: string[], extra: Record<string, string> = {}): Promise<{ code: number | null; out: string }> =>
   new Promise((resolve) => {
     const c = spawn(process.execPath, [driver, ...args], { env: { ...env, ...extra } });
     let out = '';
@@ -30,7 +30,7 @@ const run = (args, extra = {}) =>
     c.on('close', (code) => resolve({ code, out }));
   });
 const ask = (p = '/api/health') => fetch(`http://127.0.0.1:${PORT}${p}`).then((r) => r.json()).catch(() => null);
-after(async () => {
+afterAll(async () => {
   await run(['stop']);
   fs.rmSync(tmp, { recursive: true, force: true });
 });

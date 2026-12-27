@@ -1,4 +1,4 @@
-import { after, beforeEach, test } from 'node:test';
+import { test, afterAll, beforeEach } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { HELP } from '../src/help.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-skill-')));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const source = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 let home;
 let n = 0;

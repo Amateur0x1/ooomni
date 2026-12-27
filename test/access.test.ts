@@ -1,5 +1,5 @@
 // 真的 Studio，逐个来源发请求，看谁进得来。
-import test, { after, before } from 'node:test'
+import { test, beforeAll, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -20,7 +20,7 @@ const VIDEO = '/media/demo/posts/M01/xhs/视频 1.mp4'
 let studio
 
 // http.request 才能改 Host 和 Origin
-const ask = (pathname, { method = 'GET', body, ...headers } = {}) =>
+const ask = (pathname: string, { method = 'GET', body, ...headers }: Record<string, any> = {}): Promise<{ status: number | undefined; headers: http.IncomingHttpHeaders; text: string }> =>
   new Promise((resolve, reject) => {
     const req = http.request({ host: '127.0.0.1', port: PORT, path: pathname, method, headers }, (res) => {
       let text = ''
@@ -31,12 +31,12 @@ const ask = (pathname, { method = 'GET', body, ...headers } = {}) =>
     req.end(body)
   })
 
-before(async () => {
+beforeAll(async () => {
   const dir = path.join(tmp, 'media/demo/posts/M01/xhs')
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, '视频 1.mp4'), 'VIDEO')
   fs.writeFileSync(path.join(dir, '其他.mp4'), 'OTHER')
-  const env = { ...process.env, OOOMNI_HOME: tmp, PORT }
+  const env: NodeJS.ProcessEnv = { ...process.env, OOOMNI_HOME: tmp, PORT: String(PORT) }
   delete env.OOOMNI_EXTENSION_ID
   studio = spawn('node', ['server.mjs'], { cwd: STUDIO_DIR, env, stdio: 'ignore' })
   for (let i = 0; i < 100; i++) {
@@ -45,7 +45,7 @@ before(async () => {
   }
   throw new Error('Studio 没有启动')
 })
-after(() => {
+afterAll(() => {
   studio?.kill()
   fs.rmSync(tmp, { recursive: true, force: true })
 })
@@ -81,7 +81,7 @@ test('Studio 页面和自己的插件照常用', async () => {
   }
   assert.equal((await ask('/api/collect/start', { method: 'POST', origin: EXT })).status, 200)
   const page = await ask('/')
-  assert.match(page.headers['content-security-policy'], /frame-ancestors 'self'/)
+  assert.match(String(page.headers['content-security-policy'] || ''), /frame-ancestors 'self'/)
   assert.equal(page.headers['cross-origin-resource-policy'], 'same-origin')
 })
 

@@ -1,4 +1,4 @@
-import { after, test } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ooomni-update-')));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const source = fileURLToPath(new URL('..', import.meta.url));
 const online = path.join(tmp, 'online');
 const mine = path.join(tmp, 'mine');
@@ -21,7 +21,7 @@ const update = (...args) => {
   const r = spawnSync('node', ['bin/ooomni.mjs', 'update', ...args], { cwd: mine, encoding: 'utf8', env });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
-const publish = (message, files) => {
+const publish = (message: string, files: Record<string, string>) => {
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(online, name), text);
   git(online, 'add', '-A');
   git(online, 'commit', '-qm', message);

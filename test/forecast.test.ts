@@ -1,4 +1,4 @@
-import { test, after } from 'node:test';
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createForecasts, parseViews, publishMs, referenceOf, timesOff } from '../src/forecast/forecast.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-forecast-'));
-after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const media = path.join(tmp, 'media');
 const DAY = 86_400_000;
 const T0 = new Date(2026, 0, 1, 12, 0).getTime();

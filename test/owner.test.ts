@@ -1,5 +1,5 @@
 // 素材和 Skill 的归属：公共的，还是某个账号自己的
-import { test, after } from 'node:test'
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -10,7 +10,7 @@ import { ownerOf, ownerRecord, checkOwner } from '../studio/owner.mjs'
 import { scanSkills, setSkillOwner } from '../studio/skills.mjs'
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'omni-owner-')))
-after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }))
 const put = (rel, text) => {
   fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true })
   fs.writeFileSync(path.join(tmp, rel), text)

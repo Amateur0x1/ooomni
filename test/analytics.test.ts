@@ -1,4 +1,4 @@
-import test from 'node:test'
+import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -29,7 +29,7 @@ test('没绑过的先等确认，确认后才算数', () => {
   assert.equal(d.platforms.xhs.items[0].metrics.views, 5)
   assert.equal(d.bindings.xhs.name, '甲的号')
   assert.deepEqual(d.pending, {})
-  const acc = JSON.parse(fs.readFileSync(path.join(root, 'a/account.json')))
+  const acc = JSON.parse(fs.readFileSync(path.join(root, 'a/account.json'), 'utf8'))
   assert.deepEqual([acc.name, acc.project], ['甲', 'p'])
 })
 
@@ -71,11 +71,11 @@ test('单帖评论和数字：补空缺，不会被旧的盖住；解绑后隐�
   const { root, api } = setup()
   api.save('a', pay('xhs', me, [item('n1', 5)], T(1)))
   api.confirm('a', 'xhs')
-  assert.throws(() => api.savePost('a', { platform: 'xhs', itemId: '别人的', comments: [] }), /没有这条/)
-  api.savePost('a', { platform: 'xhs', itemId: 'n1', url: 'javascript:alert(1)', metrics: { likes: 7, views: 6 }, comments: [{ author: '某人', text: '好看', likes: 2 }, { text: ' ' }] })
+  assert.throws(() => api.savePost('a', { platform: 'xhs', itemId: '别人的', comments: [] } as any), /没有这条/)
+  api.savePost('a', { platform: 'xhs', itemId: 'n1', url: 'javascript:alert(1)', metrics: { likes: 7, views: 6 }, comments: [{ author: '某人', text: '好看', likes: 2 }, { text: ' ' }] } as any)
   let it = api.read('a').platforms.xhs.items[0]
   assert.deepEqual([it.metrics.likes, it.metrics.views, it.comments.length, it.url], [7, 6, 1, ''])
-  api.savePost('a', { platform: 'xhs', itemId: 'n1', metrics: {}, comments: null })
+  api.savePost('a', { platform: 'xhs', itemId: 'n1', metrics: {}, comments: null } as any)
   assert.equal(api.read('a').platforms.xhs.items[0].comments.length, 1)
   api.link('a', 'xhs', 'n1', 'M06')
   assert.equal(api.read('a').platforms.xhs.items[0].postId, 'M06')
@@ -84,7 +84,7 @@ test('单帖评论和数字：补空缺，不会被旧的盖住；解绑后隐�
   api.save('a', pay('xhs', me, [item('n1', 9)], T(4)))
   api.confirm('a', 'xhs')
   assert.equal(api.read('a').trends.xhs.length, 2)
-  const all = fs.readdirSync(path.join(root, 'a/analytics'), { recursive: true }).filter((f) => f.endsWith('.json')).map((f) => fs.readFileSync(path.join(root, 'a/analytics', f), 'utf8')).join('')
+  const all = (fs.readdirSync(path.join(root, 'a/analytics'), { recursive: true }) as string[]).filter((f) => f.endsWith('.json')).map((f) => fs.readFileSync(path.join(root, 'a/analytics', f), 'utf8')).join('')
   assert.ok(!all.includes('SECRET'))
 })
 

@@ -5,8 +5,8 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import test, { after, before } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, test } from 'vitest'
 import { createSyncJobs } from '../studio/syncjobs.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -18,7 +18,7 @@ const env = { ...rest, HOME: tmp, XDG_CONFIG_HOME: '', OOOMNI_HOME: tmp, PORT: S
 let studio
 
 const post = (pathname, body) => fetch(URL_ + pathname, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json())
-const cli = (...args) =>
+const cli = (...args: string[]): Promise<{ code: number | null; out: string; err: string }> =>
   new Promise((resolve) => {
     const child = spawn('node', ['bin/ooomni.mjs', 'data', ...args], { cwd: root, env })
     let out = ''
@@ -44,7 +44,7 @@ const page = (onJob) => {
 }
 const items = (views) => [{ id: 'n1', title: '第一条\n好了\t假装是输出', publishTime: '2026-01-02 10:00', metrics: { views, likes: 3 } }]
 
-before(async () => {
+beforeAll(async () => {
   const dir = path.join(tmp, 'media/demo')
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'account.json'), JSON.stringify({ name: 'Demo', platforms: { xhs: { id: 'u1', name: 'Demo' }, douyin: { id: 'd1', name: 'Demo' }, bilibili: { id: 'b1', name: 'Demo' } } }))
@@ -55,7 +55,7 @@ before(async () => {
   }
   throw new Error('Studio 没有启动')
 })
-after(() => {
+afterAll(() => {
   studio?.kill()
   fs.rmSync(tmp, { recursive: true, force: true })
 })
@@ -116,13 +116,13 @@ test('一次只做一件；没人领、领了没消息都会结束', () => {
   const ask = () => jobs.request({ projectId: 'demo', platforms: ['xhs'], home: '/h' })
   const first = ask()
   assert.throws(ask, /已经有一次同步/)
-  assert.equal(jobs.report({ id: first.id, status: 'done' }).ok, false, '没领就说做完了，不算')
+  assert.equal(jobs.report({ id: first.id, status: 'done' } as any).ok, false, '没领就说做完了，不算')
   clock += 11_000
-  assert.equal(jobs.report({ id: first.id, status: 'claimed' }).ok, false, '命令行走了，页面不能再领')
+  assert.equal(jobs.report({ id: first.id, status: 'claimed' } as any).ok, false, '命令行走了，页面不能再领')
   assert.equal(jobs.current().status, 'error')
   const second = ask()
-  assert.equal(jobs.report({ id: second.id, status: 'claimed' }).ok, true)
-  assert.equal(jobs.report({ id: first.id, status: 'done' }).ok, false, '旧的那件不能改新的')
+  assert.equal(jobs.report({ id: second.id, status: 'claimed' } as any).ok, true)
+  assert.equal(jobs.report({ id: first.id, status: 'done' } as any).ok, false, '旧的那件不能改新的')
   clock += 6 * 60_000
   assert.equal(jobs.current().status, 'error')
 })

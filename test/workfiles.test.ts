@@ -1,5 +1,5 @@
 // 创作专区：只看得到这条作品里、不属于平台的文件
-import { test, after } from 'node:test'
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -7,7 +7,7 @@ import path from 'node:path'
 import { countWorkFiles, createWorkFiles } from '../studio/workfiles.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-work-'))
-after(() => fs.rmSync(tmp, { recursive: true, force: true }))
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }))
 const post = path.join(tmp, 'a/posts/M1')
 for (const f of ['raw/draft.md', 'raw/film/frames/f10.jpg', 'raw/film/frames/f2.jpg', 'raw/film/run.sh', 'raw/node_modules/x.js', 'raw/.DS_Store', '成片/a#1.mp4', 'xhs/v.mp4', 'publish.json', '../M2/secret.txt']) {
   fs.mkdirSync(path.dirname(path.join(post, f)), { recursive: true })
@@ -15,7 +15,7 @@ for (const f of ['raw/draft.md', 'raw/film/frames/f10.jpg', 'raw/film/frames/f2.
 }
 fs.symlinkSync(path.join(tmp, 'a/posts/M2'), path.join(post, 'raw/link'))
 const list = createWorkFiles({ mediaRoot: tmp })
-const open = (dir, more) => list({ projectId: 'a', postId: 'M1', dir, ...more })
+const open = (dir: string, more?: Record<string, any>) => list({ projectId: 'a', postId: 'M1', dir, ...more })
 
 test('最外层把 raw 和其他文件放一起，平台、隐藏文件和链接不出现', () => {
   const root = open('')
