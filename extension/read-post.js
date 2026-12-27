@@ -105,9 +105,12 @@ export function readPost(platform) {
       const root = one('ytd-watch-metadata')
       if (path !== '/watch' || !root) return null
       const info = (one('ytd-watch-info-text #info, #info-container #info', root)?.innerText || '').trim()
+      let desc = txt('#description-inline-expander, #description', root)
+      if (info && desc.startsWith(info)) desc = desc.slice(info.length).trim()
+      desc = desc.replace(/\s*(?:\.{3}more|Show more|更多|展开)\s*$/i, '').trim()
       return {
         title: txt('h1', root),
-        text: txt('#description-inline-expander, #description', root),
+        text: desc,
         author: txt('ytd-channel-name a, ytd-channel-name', root),
         date: info.split(/\s{2,}|\n/)[1] || '',
         stats: { views: count(info), likes: count(txt('like-button-view-model', root)), comments: count(txt('ytd-comments-header-renderer #count')) },

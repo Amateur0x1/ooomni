@@ -213,7 +213,7 @@ export async function buildChoices(items, page, fetchText) {
   for (const { item, list } of parsed) {
     if (!list || children.has(bare(item.url))) continue
     const top = list.master ? list.variants[0] : null
-    choices.push({ id: item.url, kind: 'video', parts: [{ type: 'hls', url: item.url }], label: `流媒体${top?.height ? ` ${top.height}p` : ''}`, time: item.time })
+    choices.push({ id: item.url, kind: 'video', parts: [{ type: 'hls', url: item.url }], label: `视频${top?.height ? `（${top.height}p）` : ''}`, time: item.time })
   }
   // 有 m3u8 时，.m4s 是它的分片
   if (choices.length) recent.filter((i) => i.ext === 'm4s' && !i.group).forEach((i) => used.add(i.url))
@@ -247,6 +247,17 @@ export async function buildChoices(items, page, fetchText) {
   }
   choices.sort((a, b) => Number(b.playing || 0) - Number(a.playing || 0) || b.time - a.time)
   const media = choices.slice(0, 20)
+  // 同一页面抓到多条同名视频（如多个「视频（1080p）」）时编上序号，避免看起来完全一样
+  const labelCounts = new Map()
+  for (const c of media) labelCounts.set(c.label, (labelCounts.get(c.label) || 0) + 1)
+  const labelSeen = new Map()
+  for (const c of media) {
+    if ((labelCounts.get(c.label) || 0) > 1 && !c.name) {
+      const idx = (labelSeen.get(c.label) || 0) + 1
+      labelSeen.set(c.label, idx)
+      c.label = c.label.replace(/^([^（(]+)/, `$1 ${idx}`)
+    }
+  }
   const pick = media.find((c) => c.kind === 'video')
   if (pick) pick.checked = true
   const images = page.images.map((i) => ({ id: i.url, kind: 'image', parts: [{ type: 'file', url: i.url }], label: i.width ? `${i.width}×${i.height}` : '图片', thumb: i.url }))
@@ -463,6 +474,12 @@ const handlers = {
         page.stats = post.stats
         page.list = post.list // 一页很多条的，不替人勾
         if (post.images.length) page.images = post.images.map((url) => page.images.find((i) => i.url === url) || { url })
+      } else {
+        // 已知自媒体平台的首页/推荐流/列表页（尚未点开具体帖子），不把信息流里自动预加载的视频塞给用户
+        page.platform = platform
+        page.notPost = true
+        const saved = await fetch(`${STUDIO}/api/references`, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).catch(() => null)
+        return { ok: true, page, media: [], images: [], studio: Boolean(saved), already: null }
       }
     }
     const items = found[tabId] || []
