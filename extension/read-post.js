@@ -135,16 +135,67 @@ export function readPost(platform) {
     },
     x() {
       const id = path.match(/\/status\/(\d+)/)?.[1]
-      const root = id && [...document.querySelectorAll('article[data-testid="tweet"]')].find((a) => one(`a[href*="/status/${id}"] time, a[href*="/status/${id}/analytics"]`, a))
+      const handle = path.match(/^\/([^/]+)\/status\//)?.[1]
+      const articles = [...document.querySelectorAll('article[data-testid="tweet"], article')]
+      const root =
+        id &&
+        articles.find((a) =>
+          one(`a[href*="/status/${id}"] time, a[href*="/status/${id}/analytics"], a[href$="/status/${id}"]`, a),
+        )
       if (!root) return null
-      const n = (name) => count(txt(`[data-testid="${name}"]`, root))
-      return {
-        text: txt('[data-testid="tweetText"]', root),
-        author: txt('[data-testid="User-Name"]', root).split('\n')[0],
-        date: one('time', root)?.dateTime?.slice(0, 10) || '',
-        images: pics('[data-testid="tweetPhoto"] img', root),
-        stats: { views: count(txt('a[href$="/analytics"]', root)), likes: n('like') ?? n('unlike'), comments: n('reply'), shares: n('retweet') ?? n('unretweet'), collects: n('bookmark') ?? n('removeBookmark') },
+
+      // X 改版移除了 data-testid，同时支持旧版 data-testid、新版普通帖/引用帖与 X Article 长文
+      const own = (el) => el && el.closest('article') === root
+      const articleH1 = [...root.querySelectorAll('h1')].find(own)
+      let title = ''
+      let text = ''
+      if (articleH1) {
+        title = (articleH1.innerText || '').trim()
+        const rawArticle = (articleH1.parentElement?.innerText || '').trim()
+        text = rawArticle.startsWith(title) ? rawArticle.slice(title.length).trim() : rawArticle
+      } else {
+        const mainText =
+          txt('[data-testid="tweetText"]', root) ||
+          [...root.querySelectorAll('div[lang]')]
+            .filter(own)
+            .map((el) => (el.innerText || '').trim())
+            .filter(Boolean)
+            .join('\n\n')
+        const quoted = [...root.querySelectorAll('article')]
+          .filter((a) => a !== root)
+          .map((a) => (a.innerText || '').trim())
+          .filter(Boolean)
+          .join('\n\n')
+        text = [mainText, quoted ? `引用：\n${quoted}` : ''].filter(Boolean).join('\n\n')
       }
+
+      const authorFromHandle =
+        handle &&
+        [...root.querySelectorAll(`a[href="/${handle}"], a[href="/${handle.toLowerCase()}"]`)]
+          .filter(own)
+          .map((a) => (a.innerText || '').trim())
+          .find((t) => t && !t.startsWith('@'))
+      const author = txt('[data-testid="User-Name"]', root).split('\n')[0] || authorFromHandle || (handle ? `@${handle}` : '')
+      const date = one('time', root)?.dateTime?.slice(0, 10) || txt(`a[href$="/status/${id}"]`, root)
+      const images = [
+        ...new Set([
+          ...pics('[data-testid="tweetPhoto"] img', root),
+          ...pics('img[src*="pbs.twimg.com/media/"]', root),
+        ]),
+      ]
+
+      const n = (name) => count(txt(`[data-testid="${name}"]`, root))
+      const groups = [...root.querySelectorAll('[role="group"][aria-label]')].filter(own)
+      const statLabel = (groups.find((g) => /views?|观看|查看/i.test(g.getAttribute('aria-label') || '')) || groups[groups.length - 1])?.getAttribute('aria-label') || ''
+      const fromLabel = (re) => count(statLabel.match(re)?.[1] ?? null)
+      const stats = {
+        views: count(txt('a[href$="/analytics"]', root)) ?? fromLabel(/([\d.,]+[kKmMwW万亿]?)\s*(?:views?|次观看|次查看|观看)/i),
+        likes: n('like') ?? n('unlike') ?? fromLabel(/([\d.,]+[kKmMwW万亿]?)\s*(?:likes?|个喜欢|喜欢|赞)/i),
+        comments: n('reply') ?? fromLabel(/([\d.,]+[kKmMwW万亿]?)\s*(?:repl(?:y|ies)|条回复|回复)/i),
+        shares: n('retweet') ?? n('unretweet') ?? fromLabel(/([\d.,]+[kKmMwW万亿]?)\s*(?:reposts?|retweets?|次转帖|转帖|转发)/i),
+        collects: n('bookmark') ?? n('removeBookmark') ?? fromLabel(/([\d.,]+[kKmMwW万亿]?)\s*(?:bookmarks?|个书签|书签|收藏)/i),
+      }
+      return { title, text, author, date, images, stats }
     },
     pinterest() {
       // 头像也在 pinimg.com 上，尺寸段是 30x30、75x75_RS 这种小方块
@@ -198,7 +249,7 @@ export function readPost(platform) {
   }
   if (!post) return null
   const stats = Object.fromEntries(Object.entries(post.stats || {}).filter(([, v]) => v != null))
-  const text = (post.text || '').slice(0, 8000)
+  const text = (post.text || '').slice(0, 20000)
   const firstLine = text.split('\n').find((l) => l.trim())?.trim() || ''
   return { title: (post.title || firstLine).slice(0, 120), text, author: (post.author || '').slice(0, 60), date: (post.date || '').slice(0, 40), images: (post.images || []).slice(0, 30), stats, list: Boolean(post.list) }
 }
