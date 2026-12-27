@@ -6,7 +6,7 @@ import { AccountAvatar, titleWithoutId } from '@/components/AppSidebar'
 import { PlatformLogo, PlatformLogos } from '@/components/PlatformLogo'
 import { SyncNotices } from '@/components/ConnectorsPage'
 import { LineChart } from '@/components/charts'
-import { ColumnChart, hideBroken, PlatformTable, signed, TopPosts } from '@/components/DashboardCharts'
+import { ColumnChart, hideBroken, PlatformTable, signed, Switch, TopPosts } from '@/components/DashboardCharts'
 import { PostDataDialog, type PostGroup } from '@/components/PostDataDialog'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -14,7 +14,7 @@ import {
   formatNumber, formatTime, publishMs, MAIN_METRICS, sumMetric,
   type MetricKey, type WorkItem,
 } from '@/lib/analytics'
-import { pointsOf, publishBuckets, totalTrend } from '@/lib/dashboard'
+import { dailyGains, lastGain, pointsOf, publishBuckets, totalTrend, UNIT_LABELS, type Unit } from '@/lib/dashboard'
 import { assetFolderLabel, PLATFORMS } from '@/lib/platformAssets'
 import { boundPlatforms, useAnalytics } from '@/lib/useAnalytics'
 import { cancelAnalyticsSync, startPostSync, type ExtensionPlatform } from '@/lib/xhsExtensionBridge'
@@ -39,11 +39,16 @@ function groupPosts(account: HomeAccount, items: WorkItem[]): PostGroup[] {
   return [...groups.values()]
 }
 
-function Panel({ title, note, className, children }: { title: string; note: string; className?: string; children: ReactNode }) {
+function Panel({ title, note, action, className, children }: { title: string; note: string; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <Card className={cn('flex min-w-0 flex-col p-5', className)}>
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <p className="mb-3 mt-0.5 text-xs text-muted-foreground">{note}</p>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold">{title}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>
+        </div>
+        {action}
+      </div>
       {children}
     </Card>
   )
@@ -71,6 +76,9 @@ export function Dashboard({
   const { data, error, task, syncError, running, start, sync, change } = analytics
   const [view, setView] = useState<'all' | ExtensionPlatform>('all')
   const [metric, setMetric] = useState<MetricKey>('views')
+  // 没选过就按时间跨度自动挑
+  const [unit, setUnit] = useState<Unit | null>(null)
+  const [trendMode, setTrendMode] = useState<'daily' | 'total'>('daily')
   const [sort, setSort] = useState<'new' | 'metric'>('new')
   const [openKey, setOpenKey] = useState<string | null>(openItem)
   useEffect(() => {
@@ -88,9 +96,19 @@ export function Dashboard({
   const only = current !== 'all' ? current : withData.length === 1 ? withData[0] : null
   const metricLabel = MAIN_METRICS.find((m) => m.key === metric)?.label || ''
 
+  const synced = (p: ExtensionPlatform, key: MetricKey) => {
+    const times = new Map((data.platforms[p]?.items || []).map((i) => [`${p}:${i.id}`, publishMs(i.publishTime)]))
+    return {
+      syncs: (data.trends[p] || []).map((t) => t.at),
+      items: Object.entries(data.itemTrends)
+        .filter(([id]) => id.startsWith(`${p}:`))
+        .map(([id, t]) => ({ published: times.get(id) || 0, points: pointsOf(t, key) })),
+    }
+  }
   // 和上一次同步比；只算两次都有数字的平台
   const delta = (key: MetricKey | 'followers') => {
     const diffs = scope.flatMap((p) => {
+      if (key !== 'followers') return lastGain(synced(p, key)) ?? []
       const pts = pointsOf(data.trends[p], key)
       return pts.length < 2 ? [] : [pts[pts.length - 1].value - pts[pts.length - 2].value]
     })
@@ -106,7 +124,9 @@ export function Dashboard({
 
   const anyChange = [...MAIN_METRICS.map((m) => m.key), 'followers' as const].some((k) => delta(k) != null)
   const trend = totalTrend(scope.map((p) => pointsOf(data.trends[p], metric)))
-  const published = publishBuckets(items, metric)
+  const published = publishBuckets(items, metric, unit)
+  const showPublished = published.buckets.length > (unit ? 0 : 1)
+  const gains = dailyGains(scope.map((p) => synced(p, metric)))
   const top = groups
     .map((g) => ({ g, value: sumMetric(g.items, metric) }))
     .filter((x): x is { g: PostGroup; value: number } => Boolean(x.value))
@@ -217,37 +237,43 @@ export function Dashboard({
             {!only && (
               <Panel title={`各平台${metricLabel}`} note="每个平台最近 40 条作品的合计，点一行只看这个平台" className={cn(!top.length && 'lg:col-span-2')}>
                 <PlatformTable
-                  rows={withData.map((p) => ({ id: p, value: sumMetric(data.platforms[p]?.items || [], metric), points: pointsOf(data.trends[p], metric) }))}
+                  rows={withData.map((p) => ({ id: p, value: sumMetric(data.platforms[p]?.items || [], metric), change: lastGain(synced(p, metric)), points: pointsOf(data.trends[p], metric) }))}
                   onSelect={setView}
                 />
               </Panel>
             )}
             {top.length > 0 && (
-              <Panel title={`${metricLabel}最多的作品`} note={only ? `${assetFolderLabel(only)}最近 40 条里的前 ${top.length} 名` : '同一条作品在各平台的数字加在一起'} className={cn(only && published.buckets.length < 2 && 'lg:col-span-2')}>
+              <Panel title={`${metricLabel}最多的作品`} note={only ? `${assetFolderLabel(only)}最近 40 条里的前 ${top.length} 名` : '同一条作品在各平台的数字加在一起'} className={cn(only && !showPublished && 'lg:col-span-2')}>
                 <TopPosts posts={top} />
               </Panel>
             )}
-            {published.buckets.length > 1 && (
+            {showPublished && (
               <Panel
-                title={`每${published.unit}发布的作品，拿到多少${metricLabel}`}
-                note={`按发布时间分组，是到现在为止的合计${published.undated ? `。有 ${published.undated} 条认不出发布时间，没算进来` : ''}`}
+                title={`每${UNIT_LABELS[published.unit]}发布的作品，拿到多少${metricLabel}`}
+                note={`按发布时间分组，是到现在为止的合计${published.cut ? `，只显示最近 ${published.buckets.length} ${{ day: '天', week: '周', month: '个月' }[published.unit]}` : ''}${published.undated ? `。有 ${published.undated} 条认不出发布时间，没算进来` : ''}`}
+                action={<Switch label="按什么分组" options={(['day', 'week', 'month'] as const).map((u) => ({ value: u, label: UNIT_LABELS[u] }))} value={published.unit} onChange={setUnit} />}
                 // 单独一个平台没有「各平台」那格，这格正好补上；凑不成一对时占满整行
                 className={cn(only ? 'lg:order-first' : trend.length < 2 && 'lg:col-span-2')}
               >
-                <ColumnChart buckets={published.buckets} label={`每${published.unit}发布的作品的${metricLabel}`} height={only ? Math.max(220, top.length * 60) : 220} />
+                <ColumnChart buckets={published.buckets} label={`每${UNIT_LABELS[published.unit]}发布的作品的${metricLabel}`} height={only ? Math.max(220, top.length * 60) : 220} />
               </Panel>
             )}
             {trend.length > 1 && (
               <Panel
-                title={`${only ? assetFolderLabel(only) : '合计'}${metricLabel}变化`}
-                note={only && data.platforms[only] ? `每次同步记一个点，更新于 ${formatTime(data.platforms[only]!.scrapedAt)}` : '每次同步记一个点'}
-                className={cn((only || published.buckets.length < 2) && 'lg:col-span-2')}
+                title={`${only ? assetFolderLabel(only) : '全部平台'}${trendMode === 'daily' ? '每天新增' : '累计'}${metricLabel}`}
+                note={`${trendMode === 'daily' ? '和上次同步比，算在同步那天' : '每次同步记一个点'}${only && data.platforms[only] ? `，更新于 ${formatTime(data.platforms[only]!.scrapedAt)}` : ''}`}
+                action={<Switch label="看新增还是累计" options={[{ value: 'daily', label: '每天新增' }, { value: 'total', label: '累计' }]} value={trendMode} onChange={setTrendMode} />}
+                className={cn((only || !showPublished) && 'lg:col-span-2')}
               >
-                <LineChart points={trend} label={metricLabel} height={220} />
+                {trendMode === 'daily' && gains.length > 0 ? (
+                  <ColumnChart buckets={gains} label={`每天新增${metricLabel}`} />
+                ) : (
+                  <LineChart points={trend} label={metricLabel} height={220} />
+                )}
               </Panel>
             )}
           </div>
-          {trend.length < 2 && <p className="text-xs text-muted-foreground">再同步一次，这里就会多一张{metricLabel}变化的曲线。</p>}
+          {trend.length < 2 && <p className="text-xs text-muted-foreground">再同步一次，这里就能看到每天新增多少{metricLabel}。</p>}
 
           <section className="space-y-3">
             <div className="flex items-center gap-1">

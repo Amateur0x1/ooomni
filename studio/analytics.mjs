@@ -242,7 +242,7 @@ export function createAnalytics({ mediaRoot, matchPosts }) {
     }
 
     const trends = {} // 平台 -> [{ at, views, likes, …, followers }]
-    const itemTrends = {} // 平台:id -> [{ at, views, likes, comments }]
+    const itemTrends = {} // 平台:id -> [{ at, views, likes, comments, collects, shares }]
     let files = []
     try {
       files = fs.readdirSync(file(id, 'snapshots')).filter((f) => f.endsWith('.json')).sort().slice(-MAX_SNAPSHOTS_READ)
@@ -269,6 +269,8 @@ export function createAnalytics({ mediaRoot, matchPosts }) {
             views: num(it.metrics?.views),
             likes: num(it.metrics?.likes),
             comments: num(it.metrics?.comments),
+            collects: num(it.metrics?.collects),
+            shares: num(it.metrics?.shares),
           })
         }
       }
