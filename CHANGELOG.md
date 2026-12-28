@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.10](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.9...ooomni-v0.1.10) (2026-12-28)
+
+
+### Bug Fixes
+
+* **xhs:** prevent schedule date deselection and ensure uploaded cover is active ([8f2ece4](https://github.com/Amateur0x1/ooomni/commit/8f2ece40a4ca487f15e4ea19b0a85135506a109c))
+* **xhs:** 修复定时发布反选清空与视频封面未激活问题 ([44aa15a](https://github.com/Amateur0x1/ooomni/commit/44aa15af80306a41677c1be724d3e0236d623674))
+
 ## [0.1.9](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.8...ooomni-v0.1.9) (2026-12-27)
 
 
