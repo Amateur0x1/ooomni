@@ -17,6 +17,7 @@ export type StudioRoute =
     }
   | { view: 'create'; projectId: string } // 创作与发布：这个账号的作品列表
   | { view: 'skills'; skill: string | null; owner: string | null } // owner：哪个账号自己的，null 是公共的
+  | { view: 'voices'; owner: string | null } // 音色：owner 同上
   | { view: 'topics'; projectId: string; topic: string | null } // topic 是正在写的那条
   | { view: 'finance'; projectId: string }
   | { view: 'connectors'; projectId: string }
@@ -58,6 +59,7 @@ export function parseRoute(pathname: string, search: string): StudioRoute {
   if (segments[0] === 'connectors' && segments[1]) return { view: 'connectors', projectId: segments[1] }
   if (segments[0] === 'finance' && segments[1]) return { view: 'finance', projectId: segments[1] }
   if (segments[0] === 'extension') return { view: 'extension' }
+  if (segments[0] === 'voices') return { view: 'voices', owner: params.get('account') || null }
   if (segments[0] === 'skills') return { view: 'skills', skill: segments[1] || null, owner: params.get('account') || null }
 
   if (segments[0] === 'references') {
@@ -139,6 +141,8 @@ export const buildResearchPath = (projectId: string, file?: string | null) =>
   `/research/${encodeURIComponent(projectId)}${file ? `?${new URLSearchParams({ file })}` : ''}`
 export const buildSkillsPath = (skill?: string | null, owner?: string | null) =>
   `/skills${skill ? `/${encodeURIComponent(skill)}` : ''}${owner ? `?${new URLSearchParams({ account: owner })}` : ''}`
+
+export const buildVoicesPath = (owner?: string | null) => `/voices${owner ? `?${new URLSearchParams({ account: owner })}` : ''}`
 
 export function buildReferencesPath(projectId: string | null, opts?: { category?: string; tag?: string; q?: string }): string {
   const params = new URLSearchParams()

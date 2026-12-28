@@ -40,7 +40,7 @@ test('a group that has a [write] subcommand is [write] itself', () => {
 });
 
 test('the options on a page are the ones the command takes', async () => {
-  for (const name of ['data', 'finance', 'forecast']) {
+  for (const name of ['data', 'finance', 'forecast', 'voice']) {
     const { ALLOWED } = await import(`../src/commands/${name}.mjs`);
     assert.deepEqual(Object.keys(ALLOWED).sort(), Object.keys(HELP[name].subs).sort());
     for (const [sub, allowed] of Object.entries(ALLOWED)) {

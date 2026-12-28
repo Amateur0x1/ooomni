@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  AudioLines,
   Bookmark,
   ChartNoAxesColumn,
   CalendarClock,
@@ -178,14 +179,14 @@ function AccountSwitcher({
 
 const LIST_LIMIT = 5
 
-export type SidebarView = 'projects' | 'topics' | 'research' | 'finance' | 'connectors' | 'extension' | 'create' | 'skills' | 'calendar' | 'references' | 'assets' | 'ownAssets' | 'ownSkills'
+export type SidebarView = 'projects' | 'topics' | 'research' | 'finance' | 'connectors' | 'extension' | 'create' | 'skills' | 'calendar' | 'references' | 'assets' | 'voices' | 'ownAssets' | 'ownSkills' | 'ownVoices'
 
 interface AppSidebarProps {
   accounts: SidebarAccount[]
   account: SidebarAccount | null
   view: SidebarView
   activePostId: string | null
-  counts: { connectors?: string; topics: number; research: number; references: number; assets: number; skills: number; ownAssets: number; ownSkills: number }
+  counts: { connectors?: string; topics: number; research: number; references: number; assets: number; skills: number; voices: number; ownAssets: number; ownSkills: number; ownVoices: number }
   dark: boolean
   extensionTodo: boolean // 插件没装或者要更新
   loading: boolean
@@ -463,12 +464,14 @@ function SidebarBody({
             {group(`${account.name}的资料`)}
             {item('references', '参考', Bookmark, counts.references)}
             {item('ownAssets', '素材', Layers, counts.ownAssets, `${account.name}的素材`)}
+            {item('ownVoices', '音色', AudioLines, counts.ownVoices, `${account.name}的音色`)}
             {item('ownSkills', 'Skills', WandSparkles, counts.ownSkills, `${account.name}的 Skills`)}
           </>
         )}
 
         {group('公共资料')}
         {item('assets', '素材', Layers, counts.assets, '公共素材')}
+        {item('voices', '音色', AudioLines, counts.voices, '公共音色')}
         {item('skills', 'Skills', WandSparkles, counts.skills, '公共 Skills')}
         {item('extension', '浏览器插件', Puzzle, extensionTodo ? '去看看' : undefined)}
       </nav>

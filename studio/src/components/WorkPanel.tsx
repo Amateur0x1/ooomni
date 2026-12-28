@@ -3,6 +3,7 @@ import { Check, ChevronRight, Copy, Download, FileCode2, FileText, Folder, Loade
 import { HOME } from '@/lib/workspace'
 import { FolderPath } from '@/components/FolderPath'
 import { Markdown } from '@/components/Markdown'
+import { VoicePanel } from '@/components/VoicePanel'
 import { PlatformLogo } from '@/components/PlatformLogo'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -33,7 +34,7 @@ interface WorkDir {
 
 // 常见的英文文件夹名，旁边配上中文说明
 const FOLDER_LABEL: Record<string, string> = {
-  cover: '封面', covers: '封面', film: '影片制作', sound: '声音', audio: '声音', music: '音乐', preview: '预览图', look: '效果图',
+  cover: '封面', covers: '封面', film: '影片制作', sound: '声音', voiceover: '口播', sections: '分段', lines: '单句', audio: '声音', music: '音乐', preview: '预览图', look: '效果图',
   hook: '开头', opening: '开头', en: '英文版', frames: '逐帧画面', scripts: '脚本', recordings: '录屏', recording: '录屏', shots: '镜头',
   images: '图片', photos: '照片', stickers: '贴纸', fonts: '字体', render: '渲染', renders: '渲染', out: '导出', output: '导出', studio: '网页版',
 }
@@ -154,6 +155,7 @@ export function WorkPanel({
   const [error, setError] = useState('')
   const [open, setOpen] = useState<WorkFile | null>(null)
   const [fullDraft, setFullDraft] = useState(false)
+  const hasVoice = Boolean(data?.folders.some((f) => f.path === 'raw/voiceover')) // 有口播稿时，稿子先收成一行，免得两份看混
 
   useEffect(() => {
     let alive = true
@@ -235,7 +237,7 @@ export function WorkPanel({
 
       {!dir && draft && (
         <Card className="overflow-hidden">
-          <div className="flex items-center justify-between px-5 pt-4">
+          <div className={cn('flex items-center justify-between px-5', hasVoice && !fullDraft ? 'py-2.5' : 'pt-4')}>
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <FileText className="h-4 w-4 text-primary" />
               稿子
@@ -244,11 +246,13 @@ export function WorkPanel({
               {fullDraft ? '收起' : '展开全文'}
             </Button>
           </div>
-          <div className={cn('px-5 pb-5 pt-2', !fullDraft && 'max-h-56 overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)]')}>
+          <div className={cn('px-5 pb-5 pt-2', hasVoice && !fullDraft && 'hidden', !fullDraft && 'max-h-56 overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)]')}>
             <Markdown source={draft} breaks />
           </div>
         </Card>
       )}
+
+      {(!dir || dir === 'raw/voiceover') && <VoicePanel projectId={projectId} postId={postId} />}
 
       {error ? (
         <Card role="alert" className="p-8 text-center text-sm text-muted-foreground">{error}</Card>

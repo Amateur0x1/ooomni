@@ -57,6 +57,7 @@ import type { ScheduleItem } from '@/lib/schedule'
 import type { PostPublishConfig } from '@/lib/publishConfig'
 import type { PublishPlatform } from '@/lib/xhsExtensionBridge'
 import { assetFolderLabel, PLATFORMS, REFERENCE_PLATFORMS, type ReferencePlatform } from '@/lib/platformAssets'
+import { VoicesPage } from '@/components/VoicesPage'
 import { WorkPanel } from '@/components/WorkPanel'
 import {
   buildAssetsPath,
@@ -65,6 +66,7 @@ import {
   buildCreatePath,
   buildProjectPath,
   buildSkillsPath,
+  buildVoicesPath,
   buildReferencesPath,
   buildConnectorsPath,
   buildFinancePath,
@@ -237,6 +239,7 @@ export default function App() {
   const extension = useExtension()
   const [hideTip, setHideTip] = useState(() => localStorage.getItem('studio-extension-tip') || '')
   const [skills, setSkills] = useState<SkillItem[]>([])
+  const [voices, setVoices] = useState<{ name: string; account: string }[]>([])
 
   const loadData = async () => {
     setLoading(true)
@@ -247,6 +250,7 @@ export default function App() {
       // 旧后台没有 project，先当作同名项目
       setProjects((data.projects || []).map((p: ProjectItem) => ({ ...p, research: p.research || [], profile: p.profile || { bio: '', positioning: '', audience: '' }, project: p.project || { id: p.id, name: p.name } })))
       setSkills(data.skills || [])
+      setVoices(data.voices || [])
       setAssets(data.assets || [])
       // 旧后台没有 assets 这一项：不是没有素材，是后台要重启
       setServerStale(!data.assets || !data.skills || Boolean(data.stale))
@@ -272,12 +276,12 @@ export default function App() {
 
   // 素材和 Skills 不分账号，侧边栏继续显示刚才选的那个；「/」是全部账号
   const [lastAccount, setLastAccount] = useState(() => localStorage.getItem('studio-account') || '')
-  const libraryOwner = route.view === 'assets' || route.view === 'skills' ? route.owner : null
+  const libraryOwner = route.view === 'assets' || route.view === 'skills' || route.view === 'voices' ? route.owner : null
   const routeAccount = accountRoute ? route.projectId : libraryOwner || lastAccount
   const account = projects.find((p) => p.id === routeAccount) || null
 
   useEffect(() => {
-    if (route.view === 'assets' || route.view === 'skills') {
+    if (route.view === 'assets' || route.view === 'skills' || route.view === 'voices') {
       if (!route.owner) return
       setLastAccount(route.owner)
       localStorage.setItem('studio-account', route.owner)
@@ -335,6 +339,7 @@ export default function App() {
     else if (id && route.view === 'research') navigate(buildResearchPath(id))
     else if (id && route.view === 'references') navigate(buildReferencesPath(id))
     else if (id && route.view === 'assets' && route.owner) navigate(buildAssetsPath(route.assetTab, { owner: id }))
+    else if (id && route.view === 'voices' && route.owner) navigate(buildVoicesPath(id))
     else if (id && route.view === 'skills' && route.owner) navigate(buildSkillsPath(null, id))
     else if (id && (route.view === 'create' || activePost)) navigate(buildCreatePath(id))
     else navigate(buildProjectPath(id))
@@ -347,6 +352,8 @@ export default function App() {
     else if (view === 'connectors') navigate(account ? buildConnectorsPath(account.id) : '/')
     else if (view === 'finance') navigate(account ? buildFinancePath(account.id) : '/')
     else if (view === 'research') navigate(account ? buildResearchPath(account.id) : '/')
+    else if (view === 'voices') navigate(buildVoicesPath())
+    else if (view === 'ownVoices') navigate(buildVoicesPath(account?.id))
     else if (view === 'skills') navigate(buildSkillsPath())
     else if (view === 'ownSkills') navigate(buildSkillsPath(null, account?.id))
     else if (view === 'ownAssets') navigate(buildAssetsPath('all', { owner: account?.id }))
@@ -379,6 +386,8 @@ export default function App() {
       document.title = 'Ooomni · 参考'
     } else if (route.view === 'assets') {
       document.title = 'Ooomni · 素材'
+    } else if (route.view === 'voices') {
+      document.title = 'Ooomni · 音色'
     } else if (route.view === 'skills') {
       document.title = 'Ooomni · Skills'
     } else if (route.view === 'create') {
@@ -611,9 +620,9 @@ export default function App() {
       <AppSidebar
         accounts={projects}
         account={account}
-        view={activePost ? 'create' : libraryOwner ? (topView === 'assets' ? 'ownAssets' : 'ownSkills') : topView}
+        view={activePost ? 'create' : libraryOwner ? (topView === 'assets' ? 'ownAssets' : topView === 'voices' ? 'ownVoices' : 'ownSkills') : topView}
         activePostId={activePost?.id || null}
-        counts={{ connectors: bound?.projectId === account?.id && bound ? `${bound.count}/${PLATFORMS.length}` : undefined, topics: account?.schedule.filter((i) => !i.date && i.status !== 'published').length || 0, research: account?.research.filter((r) => !r.raw).length || 0, references: accountRefs.length, assets: assets.filter((a) => !a.account).length, skills: skills.filter((s) => !s.account).length, ownAssets: assets.filter((a) => account && a.account === account.id).length, ownSkills: skills.filter((s) => account && s.account === account.id).length }}
+        counts={{ connectors: bound?.projectId === account?.id && bound ? `${bound.count}/${PLATFORMS.length}` : undefined, topics: account?.schedule.filter((i) => !i.date && i.status !== 'published').length || 0, research: account?.research.filter((r) => !r.raw).length || 0, references: accountRefs.length, assets: assets.filter((a) => !a.account).length, skills: skills.filter((s) => !s.account).length, voices: voices.filter((v) => !v.account).length, ownVoices: voices.filter((v) => account && v.account === account.id).length, ownAssets: assets.filter((a) => account && a.account === account.id).length, ownSkills: skills.filter((s) => account && s.account === account.id).length }}
         dark={dark}
         extensionTodo={extension.status === 'missing' || extension.status === 'old'}
         loading={loading}
@@ -687,6 +696,14 @@ export default function App() {
               onScheduleChange={setSchedule}
             />
           )
+        ) : route.view === 'voices' ? (
+          <VoicesPage
+            key={route.owner || ''}
+            owner={route.owner}
+            accounts={projects.map((p) => ({ id: p.id, name: p.name }))}
+            onChanged={() => void loadData()}
+            onOpenPost={(account, post) => navigate(buildProjectPath(account, post, 'raw'))}
+          />
         ) : route.view === 'skills' ? (
           <SkillsPage
             skills={skills}
