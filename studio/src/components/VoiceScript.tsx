@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, MessageSquare, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useUnsaved } from '@/lib/live'
+import { fromText, matches, toText } from '@/lib/scriptText'
 import { cn } from '@/lib/utils'
 
 export interface ScriptItem { type: 'section' | 'line' | 'remark'; text: string; pause?: number | null; note?: string }
@@ -9,7 +10,8 @@ export interface VoiceScriptData { version: string; items: ScriptItem[]; approve
 type Row = ScriptItem & { id: number }
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-let nextId = 0
+const AS_TEXT = 'ooomni:voice-as-text' // 记住上次用哪种写法
+let nextId = 1
 const row = (item: ScriptItem): Row => ({ ...item, id: nextId++ })
 const blank = (): Row => row({ type: 'line', text: '', pause: null, note: '' })
 const plain = (rows: Row[]) => JSON.stringify(rows.filter((r) => r.type !== 'line' || r.text.trim()).map(({ type, text, pause, note }) => [type, text.trim(), pause ?? null, (note || '').trim()]))
@@ -33,6 +35,9 @@ export function VoiceScript({ script, spoken, onSave, start }: { script: VoiceSc
   const [base, setBase] = useState(script)
   const [noting, setNoting] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
+  const [asText, setAsText] = useState(() => localStorage.getItem(AS_TEXT) === '1')
+  const [typed, setTyped] = useState('') // 正在打的原文，空行也留着
+  const known = useRef<Row[]>(rows)
   const list = useRef<HTMLDivElement>(null)
   const focus = useRef<{ id: number; at: number } | null>(start ? { id: rows[0].id, at: 0 } : null)
   const dirty = plain(rows) !== plain(base.items.map(row))
@@ -97,6 +102,18 @@ export function VoiceScript({ script, spoken, onSave, start }: { script: VoiceSc
     setSaving(false)
   }
 
+  const text = matches(typed, rows) ? typed : toText(rows)
+  const type = (value: string) => {
+    setTyped(value)
+    const next = fromText(value, rows, known.current, () => nextId++)
+    setRows(next.some((x) => x.type !== 'remark') ? next : [...next, blank()])
+  }
+  const addLine = (after: number) => {
+    const b = blank()
+    focus.current = { id: b.id, at: 0 }
+    insertAfter(after, [b])
+  }
+
   const lines = rows.filter((r) => r.type === 'line' && r.text.trim())
   const notes = lines.filter((r) => r.note?.trim()).length
   const left = spoken ? [...spoken] : null
@@ -106,8 +123,43 @@ export function VoiceScript({ script, spoken, onSave, start }: { script: VoiceSc
 
   return (
     <div>
-      <div ref={list} className="border-t border-border py-2">
-        {rows.map((r) => {
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border px-5 pt-3">
+        <div role="group" aria-label="怎么改稿" className="flex gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
+          {[false, true].map((t) => (
+            <button
+              key={String(t)}
+              type="button"
+              aria-pressed={asText === t}
+              onClick={() => {
+                known.current = rows
+                setTyped(toText(rows))
+                setAsText(t)
+                localStorage.setItem(AS_TEXT, t ? '1' : '')
+              }}
+              className={cn('cursor-pointer rounded-md px-2.5 py-1 text-xs', asText === t ? 'bg-background font-medium text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground', FOCUS)}
+            >
+              {t ? '纯文本' : '逐句'}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">{asText ? '换行就是下一句，「## 开头」是段落名。停顿和留言都还在，切回逐句能看到。' : '回车加一句，在句首按退格并到上一句。'}</p>
+      </div>
+      {asText && (
+        <div className="px-5 py-3">
+          <div className="grid rounded-lg border border-border bg-background text-sm leading-7 focus-within:ring-2 focus-within:ring-ring">
+            <span aria-hidden className="invisible whitespace-pre-wrap break-words px-4 py-3 [grid-area:1/1]">{`${text}\n `}</span>
+            <textarea
+              value={text}
+              aria-label="口播稿全文"
+              placeholder="一行写一句，或者把整篇稿子贴进来"
+              onChange={(e) => type(e.target.value)}
+              className="min-h-60 resize-none overflow-hidden break-words bg-transparent px-4 py-3 outline-none [grid-area:1/1] placeholder:text-muted-foreground"
+            />
+          </div>
+        </div>
+      )}
+      <div ref={list} className={cn('py-2', asText && 'hidden')}>
+        {rows.map((r, at) => {
           if (r.type === 'remark') return null
           if (r.type === 'section')
             return (
@@ -125,6 +177,7 @@ export function VoiceScript({ script, spoken, onSave, start }: { script: VoiceSc
               </div>
             )
           n++
+          const next = rows.slice(at + 1).find((x) => x.type !== 'remark')
           return (
             <div key={r.id} className="px-5 py-0.5">
               <div className="flex items-start gap-2 rounded-lg focus-within:bg-muted/60 hover:bg-muted/40">
@@ -179,6 +232,11 @@ export function VoiceScript({ script, spoken, onSave, start }: { script: VoiceSc
                     className={cn('h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2.5 text-sm', FOCUS)}
                   />
                 </div>
+              )}
+              {next?.type === 'section' && (
+                <Button size="sm" variant="ghost" className="ml-7 text-muted-foreground" onClick={() => addLine(r.id)}>
+                  <Plus className="h-3.5 w-3.5" />加一句
+                </Button>
               )}
             </div>
           )
