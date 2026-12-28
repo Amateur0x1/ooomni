@@ -19,7 +19,7 @@ export async function toWav(source: Blob): Promise<{ wav: Blob; seconds: number 
   return { wav: new Blob([encodeWav(samples)], { type: 'audio/wav' }), seconds: samples.length / RATE }
 }
 
-export function encodeWav(samples: Float32Array): ArrayBuffer {
+export function encodeWav(samples: Float32Array, rate = RATE): ArrayBuffer {
   const out = new DataView(new ArrayBuffer(44 + samples.length * 2))
   const text = (at: number, s: string) => [...s].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)))
   text(0, 'RIFF')
@@ -28,8 +28,8 @@ export function encodeWav(samples: Float32Array): ArrayBuffer {
   out.setUint32(16, 16, true)
   out.setUint16(20, 1, true)
   out.setUint16(22, 1, true)
-  out.setUint32(24, RATE, true)
-  out.setUint32(28, RATE * 2, true)
+  out.setUint32(24, rate, true)
+  out.setUint32(28, rate * 2, true)
   out.setUint16(32, 2, true)
   out.setUint16(34, 16, true)
   text(36, 'data')

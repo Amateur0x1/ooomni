@@ -316,6 +316,7 @@ const VOICE = {
   notes: [
     'Runs Qwen3-TTS 1.7B on this computer, for free and offline. Apple silicon Macs only for now. It has to be installed once: `ooomni voice setup`.',
     'A post keeps its voice-over in raw/voiceover/: script.txt (what is read), full.m4a (all of it), sections/ (each section).',
+    'The user can record any line in Studio, under 口播, 录音. A recorded line replaces the one of the AI, is never read by the AI again, and stays when only punctuation changes.',
     'Only clone the voice of the user, or of someone who agreed. Ask, never assume.',
     'You cannot hear it. The user listens in Studio (the post, 创作专区, 口播), marks lines while listening, and pastes the list to you.',
   ],

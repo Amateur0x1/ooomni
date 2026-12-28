@@ -90,15 +90,26 @@ function add(voices, name, o) {
   }
 }
 
+function share(vo) {
+  for (const f of vo.soundFiles()) convert(vo.at(f), vo.at(f.replace(/\.wav$/, '.m4a')), 'm4a');
+}
+
 async function say(voices, post, o) {
   const vo = openVoiceover(post.dir);
   if (vo.source() === null) throw new Error(`还没有分句稿。写在 ${short(vo.at('script.txt'))}，一行念一次，写法见 ${CMD} voice say --help`);
+  if (o.voice === undefined && !o.marks && o.redo === undefined && vo.plan('').every((l) => l.mine)) {
+    vo.rebuild();
+    share(vo);
+    return console.log(`每一句都是用户自己录的，直接拼好了：${short(vo.at('full.m4a'))}`);
+  }
   const voice = chooseVoice(voices, post.account, o.voice || vo.state().voice);
   const { model } = needEngine(voice.kind); // before anything changes
   const sig = signature(voice, model);
   const redo = o.redo === undefined ? [] : o.redo.split(/[,，]/).map((s) => Number(s.trim()));
   const total = vo.plan(sig).length;
   if (redo.some((n) => !Number.isInteger(n) || n < 1 || n > total)) throw new Error(`--redo 写第几句，用逗号隔开，例如 3,7。现在一共 ${total} 句`);
+  const own = vo.plan(sig).filter((l) => l.mine && redo.includes(l.n));
+  if (own.length) throw new Error(`第 ${own.map((l) => l.n).join('、')} 句用的是用户自己的录音，AI 不重念。想换成 AI 念的，请用户在 Studio 的「录音」里换`);
   vo.setVoice(voice.name);
   if (redo.length) vo.retake(vo.plan(sig).filter((l) => redo.includes(l.n)));
   if (o.marks) {
@@ -106,15 +117,19 @@ async function say(voices, post, o) {
     console.log(`按标记：删掉 ${r.deleted} 句，重念 ${r.again} 句`);
   }
   if (!vo.approved()) console.log('注意：这版稿子，用户还没有在 Studio 里点「定稿」');
-  const lines = vo.plan(sig);
+  let lines = vo.plan(sig);
+  const mine = lines.filter((l) => l.mine).length;
   const missing = vo.missing(lines);
-  console.log(`${voice.name}：一共 ${lines.length} 句，要念 ${missing.length} 句`);
+  console.log(`${voice.name}：一共 ${lines.length} 句，${mine ? `${mine} 句用户自己录了，` : ''}要念 ${missing.length} 句`);
   if (missing.length) {
     fs.mkdirSync(vo.at('lines'), { recursive: true });
     await speak(voice, missing, (l, i) => console.log(`${i}/${missing.length}\t第 ${l.n} 句\t${l.seconds} 秒\t${l.text}${l.odd ? '\t← 快慢不太对，听一下' : ''}`));
   }
+  // The user may have recorded a line while the AI was reading
+  const latest = vo.plan(sig);
+  if (!vo.missing(latest).length) lines = latest;
   const made = vo.build(lines, { voice: voice.name, sig });
-  for (const f of ['full.wav', ...(made.sections.length > 1 ? made.sections.map((s) => s.file) : [])]) convert(vo.at(f), vo.at(f.replace(/\.wav$/, '.m4a')), 'm4a');
+  share(vo);
   console.log(`\n做好了，${clock(made.seconds)}：${short(vo.at('full.m4a'))}`);
   if (made.sections.length > 1) made.sections.forEach((s, i) => console.log(`  ${i + 1} ${s.name}\t${clock(s.start)} 到 ${clock(s.end)}`));
   const left = vo.marks();
@@ -181,7 +196,7 @@ export async function runVoice(args) {
   // In a long file whisper sometimes skips a sentence, so a line only counts when it also sounds wrong by itself
   const odd = compare(made.lines, listen(vo.at('full.wav'))).flatMap(({ n }) => {
     const l = made.lines[n - 1];
-    return compare([l], listen(vo.at('lines', `${l.key}.wav`))).map((x) => ({ ...x, n }));
+    return compare([l], listen(vo.fileOf(l.key))).map((x) => ({ ...x, n }));
   });
   if (o.json) return console.log(JSON.stringify(odd, null, 1));
   odd.forEach((l) => console.log(`第 ${l.n} 句\n  稿子　${l.text}\n  听到　${l.heard}`));

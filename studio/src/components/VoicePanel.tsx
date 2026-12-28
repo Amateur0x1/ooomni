@@ -2,18 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Copy, Download, Mic, Pause, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { VoiceRecord, type Recording, type RecordChange } from '@/components/VoiceRecord'
 import { VoiceScript, type ScriptItem, type VoiceScriptData } from '@/components/VoiceScript'
 import { buildVoicesPath } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
 type Kind = 'redo' | 'delete' | 'edit' | 'pause'
-interface Line { n: number; key: string; text: string; section: number; start: number; end: number; pause: number }
+interface Line { n: number; key: string; mine?: boolean; text: string; section: number; start: number; end: number; pause: number }
 interface Mark { key: string; kind: Kind; note: string }
 interface VoiceData {
   script: VoiceScriptData
   chosen: string
   outdated: boolean
   built: null | { voice: string; seconds: number; madeAt: string; url: string; download: string; sections: { name: string; start: number; end: number; download: string }[]; lines: Line[] }
+  recording: Recording
   marks: Mark[]
   ask: string
   voices: { name: string; about: string; account: string; url: string }[]
@@ -52,7 +54,8 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
   const [data, setData] = useState<VoiceData | null>(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState<Set<number>>(new Set())
-  const [tab, setTab] = useState<'script' | 'listen' | null>(null) // 没点过，就看现在走到哪一步
+  const [tab, setTab] = useState<'script' | 'record' | 'listen' | null>(null) // 没点过，就看现在走到哪一步
+  const [target, setTarget] = useState('') // 从试听点「自己录」过来的那一句
   const [writing, setWriting] = useState(false) // 还没有稿子，自己动手写
   const [editing, setEditing] = useState('') // 正在标的那一句
   const [showVoices, setShowVoices] = useState(false)
@@ -84,7 +87,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
   }, [projectId, postId])
 
   const save = useCallback(
-    async (change: { key: string; kind: Kind | ''; note?: string } | { voice: string } | { items: ScriptItem[]; version: string; approve: boolean }) => {
+    async (change: { key: string; kind: Kind | ''; note?: string } | { voice: string } | { items: ScriptItem[]; version: string; approve: boolean } | RecordChange) => {
       try {
         const r = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, postId, ...change }) })
         const d = await r.json().catch(() => ({}))
@@ -150,7 +153,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
 
   const kinds = (line: Line) => (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label={`标记第 ${line.n} 句`}>
-      {KINDS.map(([kind, label]) => {
+      {KINDS.filter(([kind]) => !(line.mine && kind === 'redo')).map(([kind, label]) => {
         const on = mark(line.key)?.kind === kind
         return (
           <button
@@ -194,7 +197,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
     )
 
   const voiceChanged = Boolean(built) && data.chosen !== built?.voice
-  const view = built ? tab ?? (data.outdated && !voiceChanged ? 'script' : 'listen') : 'script'
+  const view = tab === 'record' ? 'record' : built ? tab ?? (data.outdated && !voiceChanged ? 'script' : 'listen') : 'script'
   return (
     <Card className="overflow-hidden">
       {built && <audio ref={audio} src={built.url} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setError('声音文件打不开，让 AI 重新生成一次')} />}
@@ -203,15 +206,15 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
       <div className="flex flex-wrap items-center gap-3 px-5 pt-4">
         <h2 className="flex items-center gap-2 text-sm font-semibold"><Mic className="h-4 w-4 text-primary" />口播</h2>
         <div role="tablist" aria-label="口播" className="flex gap-0.5 rounded-lg border border-border bg-muted/60 p-0.5">
-          {([['script', '对稿'], ['listen', '试听']] as const).map(([key, label]) => (
+          {([['script', '对稿'], ['record', '录音'], ['listen', '试听']] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
               role="tab"
               aria-selected={view === key}
-              disabled={key === 'listen' && !built}
-              title={key === 'listen' && !built ? '定稿后让 AI 念出来，就能听了' : undefined}
-              onClick={() => { audio.current?.pause(); setTab(key) }}
+              disabled={key === 'listen' ? !built : key === 'record' && !data.recording.lines.length}
+              title={key === 'listen' && !built ? '定稿后让 AI 念出来，或者自己录完，就能听了' : undefined}
+              onClick={() => { audio.current?.pause(); setTarget(''); setTab(key) }}
               className={cn('cursor-pointer rounded-md px-3 py-1 text-xs font-medium disabled:cursor-default disabled:opacity-40', view === key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground', FOCUS)}
             >
               {label}
@@ -279,6 +282,8 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
         )}
       </div>
 
+      {view === 'record' && <div className="mt-4"><VoiceRecord data={data.recording} target={target} onSave={save} /></div>}
+
       {built && view === 'listen' && (<>
       <div className="flex items-center gap-3 px-5 pt-4">
         {playButton('all', '播放整条', () => play('all', 0), true)}
@@ -318,7 +323,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
         </div>
       )}
 
-      {data.outdated && !voiceChanged && <p className="px-5 pt-3 text-xs text-muted-foreground">稿子改过了，现在听到的是改之前的。定稿后让 AI 再念一次。</p>}
+      {data.outdated && !voiceChanged && <p className="px-5 pt-3 text-xs text-muted-foreground">改过以后还没有重新念，现在听到的是改之前的。定稿后让 AI 再念一次。</p>}
 
       <ol className="mt-4 border-t border-border">
         {built.sections.map((s, i) => {
@@ -358,6 +363,15 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
                             <span className="mr-2 inline-block text-xs tabular-nums text-muted-foreground">{l.n}</span>
                             {l.text}
                           </p>
+                          <button
+                            type="button"
+                            title={l.mine ? '重录' : '自己录这一句'}
+                            aria-label={l.mine ? `重录第 ${l.n} 句` : `自己录第 ${l.n} 句`}
+                            onClick={() => { audio.current?.pause(); setTarget(data.recording.lines.find((r) => (l.mine ? l.key === `me-${r.use}` : r.n === l.n))?.line || ''); setTab('record') }}
+                            className={cn('flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs hover:bg-accent', l.mine ? 'text-primary' : 'text-muted-foreground hover:text-foreground', FOCUS)}
+                          >
+                            <Mic className="h-3.5 w-3.5" />{l.mine && '我录的'}
+                          </button>
                           <button
                             type="button"
                             aria-expanded={editing === l.key}

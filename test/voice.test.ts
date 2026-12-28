@@ -257,3 +257,77 @@ test('命令：没装好时什么都不改，读标记不用装', () => {
   assert.match(run('list').stdout, /我的声音\t公用\t克隆，本人/)
   assert.match(run('add', '新的', '--preset', 'vivian').stdout, /加好了/)
 })
+
+/** 假录音：安静一会儿，点一下鼠标，再安静，然后说话 */
+const spoken = (seconds: number, level = 0.1) => {
+  const tone = Buffer.alloc(24000 * seconds * 2)
+  for (let i = 0; i < tone.length / 2; i++) tone.writeInt16LE(Math.round(Math.sin(i / 20) * level * 32767), i * 2)
+  const file = path.join(tmp, 'take.wav')
+  writeWav(file, [silence(0.3), tone.subarray(0, 24000 * 0.02 * 2), silence(0.5), tone, silence(0.6)])
+  return fs.readFileSync(file)
+}
+
+test('录音：剪掉两头的安静和鼠标声，音量拉齐，没声音的不收', () => {
+  const { vo } = made()
+  const [a] = vo.plan('sig')
+  const t = vo.record({ line: a.line, text: a.text, raw: Buffer.from('raw'), wav: spoken(2, 0.05) })
+  assert.ok(Math.abs(t.seconds - 2.12) < 0.03, String(t.seconds))
+  const pcm = readWav(vo.fileOf(`me-${t.id}`))
+  let peak = 0
+  for (let i = 0; i < pcm.length; i += 2) peak = Math.max(peak, Math.abs(pcm.readInt16LE(i)) / 32768)
+  assert.ok(peak > 0.1 && peak < 0.16, String(peak))
+  assert.equal(fs.readFileSync(vo.at('recorded', `${t.id}-raw.wav`), 'utf8'), 'raw')
+  assert.match(vo.record({ line: a.line, text: a.text, wav: spoken(1, 1) } as any).warn, /破音/)
+  const before = fs.readdirSync(vo.at('recorded')).length
+  assert.throws(() => vo.record({ line: a.line, text: a.text, wav: fs.readFileSync(wavOf(1)) } as any), /没录到/)
+  assert.equal(fs.readdirSync(vo.at('recorded')).length, before)
+})
+
+test('录音：顶替 AI 那一句，换音色、改标点都还在，AI 不会重念它', () => {
+  const { vo, fill } = made()
+  const [a, b] = vo.plan('sig')
+  vo.record({ line: b.line, text: b.text, wav: spoken(2) } as any)
+  assert.equal(vo.rebuild(), true)
+  assert.deepEqual(vo.built().lines.map((l: any) => Boolean(l.mine)), [false, true, false, false])
+  assert.equal(vo.missing(vo.plan('别的音色')).length, 3)
+  vo.mark(vo.built().lines[1].key, 'redo')
+  assert.deepEqual(vo.applyMarks('sig'), { deleted: 0, again: 0 })
+  fs.writeFileSync(vo.at('script.txt'), vo.source().replace('第二句，', '第二句！'))
+  assert.ok(vo.plan('sig')[1].mine)
+  // 换回 AI：标点改过，AI 那句要重新念
+  vo.useTake(b.line, '')
+  assert.equal(vo.rebuild(), false)
+  assert.deepEqual(fill(), ['第二句！'])
+  assert.throws(() => vo.useTake(a.line, '../x'), /没有这遍/)
+})
+
+test('录音：稿子改了也不丢，能放到新的那句；删掉的能找回', () => {
+  const { vo } = made()
+  const a = vo.plan('sig')[2]
+  const t = vo.record({ line: a.line, text: a.text, wav: spoken(1) } as any)
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const at = { projectId: 'kitchen', postId: 'M01' }
+  fs.writeFileSync(vo.at('script.txt'), vo.source().replace('第三句。', '换过的。'))
+  const d = voice.read(at)
+  assert.deepEqual(d.recording.others.map((x: any) => x.id), [t.id])
+  const moved = voice.save({ ...at, use: { line: d.recording.lines[2].line, id: t.id } })
+  assert.equal(moved.recording.lines[2].use, t.id)
+  assert.equal(moved.built.lines[2].text, '换过的。')
+  const gone = voice.save({ ...at, drop: t.id })
+  assert.equal(gone.recording.lines[2].takes.length, 0)
+  assert.equal(gone.outdated, true)
+  assert.ok(fs.existsSync(vo.at('recorded', '.trash', `${t.id}.wav`)))
+})
+
+test('录音：没有音色也行，全部自己录完就拼好了', () => {
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const at = { projectId: 'kitchen', postId: 'M01' }
+  let d: any = voice.save({ ...at, items: [{ type: 'line', text: '一句。' }, { type: 'line', text: '两句。' }], version: '' })
+  const wav = spoken(1).toString('base64')
+  for (const l of d.recording.lines) {
+    assert.equal(d.built, null)
+    d = voice.save({ ...at, take: { line: l.line, text: l.text, raw: wav, wav } })
+  }
+  assert.equal(d.built.lines.length, 2)
+  assert.equal(d.outdated, false)
+})

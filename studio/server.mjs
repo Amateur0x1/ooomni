@@ -756,7 +756,7 @@ const access = createAccess({
 // 启动之后代码又改过，就让页面提示重启
 const STARTED_AT = Date.now()
 function isStale() {
-  return [...fs.readdirSync(__dirname).filter((f) => f.endsWith('.mjs')), '../src/finance/ledger.mjs', '../src/forecast/forecast.mjs', '../src/locked.mjs', '../src/workspace.mjs', '../src/voice/voiceover.mjs', '../src/voice/engine.mjs', '../src/voice/library.mjs', '../src/voice/script.mjs', '../src/voice/wav.mjs'].some((name) => {
+  return [...fs.readdirSync(__dirname).filter((f) => f.endsWith('.mjs')), '../src/finance/ledger.mjs', '../src/forecast/forecast.mjs', '../src/locked.mjs', '../src/workspace.mjs', '../src/voice/voiceover.mjs', '../src/voice/engine.mjs', '../src/voice/library.mjs', '../src/voice/script.mjs', '../src/voice/wav.mjs', '../src/voice/record.mjs'].some((name) => {
     try {
       return fs.statSync(new URL(name, import.meta.url)).mtimeMs > STARTED_AT
     } catch {
