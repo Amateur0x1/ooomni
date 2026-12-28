@@ -19,6 +19,7 @@ import { installStarter } from '../src/starter.mjs' // 和 ooomni starter 是同
 import { createPosts } from './newpost.mjs'
 import { createPostMatcher } from './match.mjs'
 import { countWorkFiles, createWorkFiles } from './workfiles.mjs'
+import { createVoice } from './voice.mjs'
 import { checkOwner, ownerOf, ownerRecord } from './owner.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -677,6 +678,7 @@ function scanProjects() {
     projects,
     assets: scanAssets(),
     skills: scanSkills(skillRoots()),
+    voices: voice.owners(),
     stale: isStale(),
     marketReferences: scanMarketReferences(),
   }
@@ -727,6 +729,8 @@ const analytics = createAnalytics({
   matchPosts: createPostMatcher(OMNI_MEDIA_ROOT),
 })
 
+const voice = createVoice({ root: OMNI_ROOT, mediaRoot: OMNI_MEDIA_ROOT })
+
 const forecasts = createForecasts(OMNI_MEDIA_ROOT, analytics.read)
 
 const newPost = createPosts({ mediaRoot: OMNI_MEDIA_ROOT, schedule: { read: readSchedule, update: updateSchedule }, renameForecast: forecasts.rename })
@@ -739,7 +743,7 @@ const access = createAccess({
 // 启动之后代码又改过，就让页面提示重启
 const STARTED_AT = Date.now()
 function isStale() {
-  return [...fs.readdirSync(__dirname).filter((f) => f.endsWith('.mjs')), '../src/finance/ledger.mjs', '../src/forecast/forecast.mjs', '../src/locked.mjs', '../src/workspace.mjs'].some((name) => {
+  return [...fs.readdirSync(__dirname).filter((f) => f.endsWith('.mjs')), '../src/finance/ledger.mjs', '../src/forecast/forecast.mjs', '../src/locked.mjs', '../src/workspace.mjs', '../src/voice/voiceover.mjs', '../src/voice/engine.mjs', '../src/voice/library.mjs', '../src/voice/script.mjs', '../src/voice/wav.mjs'].some((name) => {
     try {
       return fs.statSync(new URL(name, import.meta.url)).mtimeMs > STARTED_AT
     } catch {
@@ -859,6 +863,8 @@ const server = http.createServer((req, res) => {
     })
     return
   }
+
+  if (voice.handle(req, res, pathname, urlObj.searchParams, serveFile)) return
 
   if (req.method === 'GET' && pathname === '/api/files') {
     // ?projectId=&postId=&dir=：创作专区里的一个文件夹

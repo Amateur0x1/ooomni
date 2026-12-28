@@ -18,6 +18,7 @@ export const COMMANDS = {
   data: async () => (await import('./commands/data.mjs')).runData,
   forecast: async () => (await import('./commands/forecast.mjs')).runForecast,
   finance: async () => (await import('./commands/finance.mjs')).runFinance,
+  voice: async () => (await import('./commands/voice.mjs')).runVoice,
   starter: async () => (await import('./commands/starter.mjs')).runStarter,
   update: async () => (await import('./commands/update.mjs')).runUpdate,
   doctor: async () => (await import('./commands/doctor.mjs')).runDoctor,
