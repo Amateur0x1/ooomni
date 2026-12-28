@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.13](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.12...ooomni-v0.1.13) (2026-12-28)
+
+
+### Features
+
+* **voice:** voice-over workbench with a voice library ([7e40f4f](https://github.com/Amateur0x1/ooomni/commit/7e40f4fc4e27ef21a02bd6a76ea053f4a05441ac))
+* **voice:** voice-over workbench with a voice library ([ce567b2](https://github.com/Amateur0x1/ooomni/commit/ce567b2403422d11fd936a70de5a4e9a9f87871d))
+
 ## [0.1.12](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.11...ooomni-v0.1.12) (2026-12-28)
 
 
