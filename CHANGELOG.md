@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.12](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.11...ooomni-v0.1.12) (2026-12-28)
+
+
+### Features
+
+* **skill:** instruct AI to align video first frame with designed cover ([a911f3a](https://github.com/Amateur0x1/ooomni/commit/a911f3a8444c1e7aa90115f5688e8ae221721388))
+* **skill:** 明确要求 AI 将视频自带封面（首帧）与独立封面对齐 ([deed675](https://github.com/Amateur0x1/ooomni/commit/deed675709838066bf3b4883606665c619c675be))
+
 ## [0.1.11](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.10...ooomni-v0.1.11) (2026-12-28)
 
 
