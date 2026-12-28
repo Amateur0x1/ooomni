@@ -220,6 +220,8 @@ npm run typecheck    # 检查类型
 
 `src/` 是命令行，`studio/` 是工作台（`*.mjs` 是后台，`src/` 是网页），`extension/` 是浏览器插件，`demo/` 是录演示视频的脚本（`node demo/record.mjs`，在 Mac 上用，需要 Chrome 和 ffmpeg）。
 
+改动提到 `develop` 分支。攒够一批再从 `develop` 合进 `main`（用 merge commit，不要 squash），合进去才会发新版。
+
 想法和建议欢迎开 issue。
 
 ## 许可证

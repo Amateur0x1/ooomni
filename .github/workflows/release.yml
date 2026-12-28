@@ -77,3 +77,17 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --provenance --access public
+
+  # 发版会在 main 上改版本号和更新记录，合回 develop，两边才不会越走越远
+  sync-develop:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Merge main back into develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/merges" -f base=develop -f head=main -f commit_message="chore: merge main back into develop"
