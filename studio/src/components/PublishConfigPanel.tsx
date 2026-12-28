@@ -67,7 +67,7 @@ const COVER_LABELS: Record<PublishPlatform, { label: string; landscape: boolean 
   x: { label: 'X 配图 / 封面选择（16:9 横版 · 实时联动右侧预览）', landscape: true },
 }
 
-const PLATFORM_LIMITS = {
+export const PLATFORM_LIMITS = {
   xhs: { name: '小红书', maxTitle: 20, btnClass: 'bg-[#ff2442] text-white hover:bg-[#e11d38]' },
   douyin: { name: '抖音', maxTitle: 30, btnClass: 'bg-[#fe2c55] text-white hover:bg-[#e11d48]' },
   wechat: { name: '微信公众号', maxTitle: 64, btnClass: 'bg-[#07c160] text-white hover:bg-[#06ad56]' },

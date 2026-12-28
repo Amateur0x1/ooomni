@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 // 有没保存的修改时不自动刷新页面
 const unsaved = new Set<string>()
+export const isUnsaved = (key: string) => unsaved.has(key)
 export function useUnsaved(key: string, dirty: boolean) {
   useEffect(() => {
     if (dirty) unsaved.add(key)

@@ -1348,6 +1348,8 @@ export default function App() {
                       draft={activePost.draft}
                       config={activePost.publishConfig}
                       onOpenImage={setLightbox}
+                      account={activeProject}
+                      onConfig={(nextCfg) => handlePublishConfigSaved(activeProject.id, activePost.id, nextCfg)}
                     />
                   ) : null}
                   {/* 切到创作专区时只是藏起来，没保存的修改还在 */}

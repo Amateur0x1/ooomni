@@ -3,6 +3,7 @@ import { Check, ChevronRight, Copy, Download, FileCode2, FileText, Folder, Loade
 import { HOME } from '@/lib/workspace'
 import { FolderPath } from '@/components/FolderPath'
 import { Markdown } from '@/components/Markdown'
+import { CoverPanel } from '@/components/CoverPanel'
 import { VoicePanel } from '@/components/VoicePanel'
 import { PlatformLogo } from '@/components/PlatformLogo'
 import { Button } from '@/components/ui/button'
@@ -142,6 +143,8 @@ export function WorkPanel({
   config,
   onOpenDir,
   onOpenImage,
+  account,
+  onConfig,
 }: {
   projectId: string
   postId: string
@@ -150,6 +153,8 @@ export function WorkPanel({
   config?: PostPublishConfig
   onOpenDir: (dir: string) => void
   onOpenImage: (url: string) => void
+  account: { name: string; iconUrl: string | null }
+  onConfig: (config: PostPublishConfig) => void
 }) {
   const [data, setData] = useState<WorkDir | null>(null)
   const [error, setError] = useState('')
@@ -234,6 +239,8 @@ export function WorkPanel({
         {!dir && <p className="mt-1 text-xs text-muted-foreground">做这条作品用到的稿子、成片、素材和工程文件。</p>}
         <FolderPath path={`${HOME}/media/${projectId}/posts/${postId}/${dir ? `${dir}/` : ''}`} />
       </div>
+
+      {(!dir || dir === 'raw/cover') && <CoverPanel projectId={projectId} postId={postId} account={account} onConfig={onConfig} onOpenImage={onOpenImage} />}
 
       {!dir && draft && (
         <Card className="overflow-hidden">

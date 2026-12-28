@@ -19,6 +19,7 @@ import { installStarter } from '../src/starter.mjs' // 和 ooomni starter 是同
 import { createPosts } from './newpost.mjs'
 import { createPostMatcher } from './match.mjs'
 import { countWorkFiles, createWorkFiles } from './workfiles.mjs'
+import { createCover } from './cover.mjs'
 import { createVoice } from './voice.mjs'
 import { checkOwner, ownerOf, ownerRecord } from './owner.mjs'
 
@@ -729,6 +730,18 @@ const analytics = createAnalytics({
   matchPosts: createPostMatcher(OMNI_MEDIA_ROOT),
 })
 
+const cover = createCover({
+  mediaRoot: OMNI_MEDIA_ROOT,
+  // 还没有 publish.json 时，平台文件夹里已有的文案要一起带上，不然存一次就冲掉了
+  loadConfig: (postDir) => {
+    const copy = (platform) => {
+      const file = path.join(postDir, platform, 'copy.txt')
+      return parseXhsCopy(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '')
+    }
+    return { ...loadPostPublishConfig(postDir, copy('xhs'), copy('douyin')), updatedAt: safeReadJson(path.join(postDir, 'publish.json'))?.updatedAt }
+  },
+  saveConfig: savePostPublishConfig,
+})
 const voice = createVoice({ root: OMNI_ROOT, mediaRoot: OMNI_MEDIA_ROOT })
 
 const forecasts = createForecasts(OMNI_MEDIA_ROOT, analytics.read)
@@ -864,6 +877,7 @@ const server = http.createServer((req, res) => {
     return
   }
 
+  if (cover.handle(req, res, pathname, urlObj.searchParams)) return
   if (voice.handle(req, res, pathname, urlObj.searchParams, serveFile)) return
 
   if (req.method === 'GET' && pathname === '/api/files') {
