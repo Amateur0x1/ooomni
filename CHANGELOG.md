@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.11](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.10...ooomni-v0.1.11) (2026-12-28)
+
+
+### Bug Fixes
+
+* **bilibili:** wait for buploader SDK and retry video file injection if micro-app drops change ([8051dfe](https://github.com/Amateur0x1/ooomni/commit/8051dfe89dbc58f0b8d4d16411599e8970ad1406))
+* **bilibili:** 修复B站投稿页 micro-app 未就绪时视频注入被吞问题 ([7d3de3b](https://github.com/Amateur0x1/ooomni/commit/7d3de3b66fd5e00269901eb85d6f2480afe23fc7))
+
 ## [0.1.10](https://github.com/Amateur0x1/ooomni/compare/ooomni-v0.1.9...ooomni-v0.1.10) (2026-12-28)
 
 
