@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'bin/**'
+      - 'src/**'
+      - 'studio/**'
+      - 'extension/**'
+      - 'SKILL.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.release-please-manifest.json'
   workflow_dispatch:
     inputs:
       publish_tag:
