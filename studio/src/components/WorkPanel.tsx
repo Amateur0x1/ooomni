@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { isSameAsset, PLATFORMS } from '@/lib/platformAssets'
 import type { PostPublishConfig } from '@/lib/publishConfig'
+import { WORK_TABS, type WorkTab } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
 interface WorkFile {
@@ -39,6 +40,7 @@ const FOLDER_LABEL: Record<string, string> = {
   hook: '开头', opening: '开头', en: '英文版', frames: '逐帧画面', scripts: '脚本', recordings: '录屏', recording: '录屏', shots: '镜头',
   images: '图片', photos: '照片', stickers: '贴纸', fonts: '字体', render: '渲染', renders: '渲染', out: '导出', output: '导出', studio: '网页版',
 }
+const PART: Record<WorkTab, string> = { cover: '标题和封面', voice: '口播', draft: '稿子', files: '文件' }
 const PAGE = 48
 const MAX_TEXT = 400 * 1024
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -139,8 +141,10 @@ export function WorkPanel({
   projectId,
   postId,
   dir,
+  part,
   draft,
   config,
+  onOpenPart,
   onOpenDir,
   onOpenImage,
   account,
@@ -149,8 +153,10 @@ export function WorkPanel({
   projectId: string
   postId: string
   dir: string
+  part: WorkTab
   draft: string
   config?: PostPublishConfig
+  onOpenPart: (part: WorkTab) => void
   onOpenDir: (dir: string) => void
   onOpenImage: (url: string) => void
   account: { name: string; iconUrl: string | null }
@@ -159,8 +165,6 @@ export function WorkPanel({
   const [data, setData] = useState<WorkDir | null>(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState<WorkFile | null>(null)
-  const [fullDraft, setFullDraft] = useState(false)
-  const hasVoice = Boolean(data?.folders.some((f) => f.path === 'raw/voiceover')) // 有口播稿时，稿子先收成一行，免得两份看混
 
   useEffect(() => {
     let alive = true
@@ -191,6 +195,8 @@ export function WorkPanel({
     ) : null
   }
   const of = (...kinds: WorkFile['kind'][]) => (data?.files || []).filter((f) => kinds.includes(f.kind))
+  const tabs = WORK_TABS.filter((t) => t !== 'draft' || draft)
+  const shown = tabs.includes(part) ? part : 'cover'
   const isDraft = (f: WorkFile) => !dir && Boolean(draft) && /^(raw\/)?draft\.md$/.test(f.path)
   const images = of('image')
   const videos = of('video')
@@ -218,159 +224,172 @@ export function WorkPanel({
   }
 
   return (
-    <div className="space-y-7">
-      <div>
-        <nav aria-label="文件夹位置" className="flex flex-wrap items-center gap-1 text-sm">
-          <button type="button" onClick={() => onOpenDir('')} disabled={!dir} className={cn('rounded font-semibold enabled:cursor-pointer enabled:text-muted-foreground enabled:hover:text-foreground', FOCUS)}>
-            创作专区
+    <div className="space-y-5">
+      <div role="tablist" aria-label="创作专区" className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]">
+        {tabs.map((t) => (
+          <button
+            key={t}
+            id={`work-tab-${t}`}
+            type="button"
+            role="tab"
+            aria-selected={shown === t}
+            aria-controls={`work-${t}`}
+            onClick={() => onOpenPart(t)}
+            className={cn('shrink-0 cursor-pointer rounded-t border-b-2 px-0.5 pb-2.5 pt-1 text-sm', shown === t ? 'border-primary font-semibold' : 'border-transparent text-muted-foreground hover:text-foreground', FOCUS)}
+          >
+            {PART[t]}
           </button>
-          {crumbs.map((name, i) => {
-            const last = i === crumbs.length - 1
-            return (
-              <span key={i} className="flex items-center gap-1">
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-                <button type="button" disabled={last} onClick={() => onOpenDir(base + crumbs.slice(0, i + 1).join('/'))} className={cn('rounded enabled:cursor-pointer enabled:text-muted-foreground enabled:hover:text-foreground', last && 'font-semibold', FOCUS)}>
-                  {FOLDER_LABEL[name.toLowerCase()] || name}
-                </button>
-              </span>
-            )
-          })}
-        </nav>
-        {!dir && <p className="mt-1 text-xs text-muted-foreground">做这条作品用到的稿子、成片、素材和工程文件。</p>}
-        <FolderPath path={`${HOME}/media/${projectId}/posts/${postId}/${dir ? `${dir}/` : ''}`} />
+        ))}
       </div>
 
-      {(!dir || dir === 'raw/cover') && <CoverPanel projectId={projectId} postId={postId} account={account} onConfig={onConfig} onOpenImage={onOpenImage} />}
-
-      {!dir && draft && (
-        <Card className="overflow-hidden">
-          <div className={cn('flex items-center justify-between px-5', hasVoice && !fullDraft ? 'py-2.5' : 'pt-4')}>
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <FileText className="h-4 w-4 text-primary" />
-              稿子
-            </h2>
-            <Button size="sm" variant="ghost" aria-expanded={fullDraft} onClick={() => setFullDraft((v) => !v)}>
-              {fullDraft ? '收起' : '展开全文'}
-            </Button>
-          </div>
-          <div className={cn('px-5 pb-5 pt-2', hasVoice && !fullDraft && 'hidden', !fullDraft && 'max-h-56 overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)]')}>
-            <Markdown source={draft} breaks />
-          </div>
+      {/* 切走只是藏起来，没保存的修改还在 */}
+      <div role="tabpanel" id="work-cover" aria-labelledby="work-tab-cover" hidden={shown !== 'cover'}>
+        <CoverPanel projectId={projectId} postId={postId} account={account} onConfig={onConfig} onOpenImage={onOpenImage} />
+      </div>
+      <div role="tabpanel" id="work-voice" aria-labelledby="work-tab-voice" hidden={shown !== 'voice'}>
+        <VoicePanel projectId={projectId} postId={postId} active={shown === 'voice'} />
+      </div>
+      {shown === 'draft' && (
+        <Card role="tabpanel" id="work-draft" aria-labelledby="work-tab-draft" className="px-6 py-5">
+          <Markdown source={draft} breaks />
         </Card>
       )}
 
-      {(!dir || dir === 'raw/voiceover') && <VoicePanel projectId={projectId} postId={postId} />}
-
-      {error ? (
-        <Card role="alert" className="p-8 text-center text-sm text-muted-foreground">{error}</Card>
-      ) : !data ? (
-        <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" aria-label="正在读取文件夹" />
-      ) : (
-        <div key={dir} className="space-y-7">
-          <Section title="文件夹" count={data.folders.length}>
-            {(n) => (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {data.folders.slice(0, n).map((f) => {
-                  const label = FOLDER_LABEL[f.name.toLowerCase()]
-                  return (
-                    <li key={f.path}>
-                      <button type="button" onClick={() => onOpenDir(f.path)} className={cn('w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
-                        <span className="flex h-24 items-center justify-center gap-px overflow-hidden bg-muted/50">
-                          {f.thumbs.length ? (
-                            f.thumbs.map((t) => <img key={t} src={t} alt="" loading="lazy" className="h-full min-w-0 flex-1 object-cover" />)
-                          ) : f.clip ? (
-                            <video src={`${f.clip}#t=1`} preload="metadata" muted playsInline tabIndex={-1} className="h-full w-full object-cover" />
-                          ) : (
-                            <Folder className="h-8 w-8 text-muted-foreground/60" />
-                          )}
-                        </span>
-                        <span className="flex items-baseline gap-2 px-3.5 py-2.5">
-                          <span className="truncate text-sm font-medium" title={f.name}>{label || f.name}</span>
-                          {label && <span className="truncate font-mono text-[11px] text-muted-foreground">{f.name}</span>}
-                          <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">{f.count} 项</span>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </Section>
-
-          <Section title="视频" count={videos.length}>
-            {(n) => (
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {videos.slice(0, n).map((f) => (
-                  <li key={f.path}>
-                    <button type="button" onClick={() => setOpen(f)} className={cn('w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
-                      <span className="relative block h-36 bg-black">
-                        <video src={`${f.url}#t=1`} preload="metadata" muted playsInline tabIndex={-1} className="h-full w-full object-contain" />
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="rounded-full bg-black/60 p-2.5"><Play className="h-4 w-4 fill-white text-white" /></span>
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-2 px-3.5 py-2.5">
-                        <span className="min-w-0 flex-1 truncate text-sm" title={f.name}>{f.name}</span>
-                        {usedBy(f)}
-                        <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatSize(f.size)}</span>
-                      </span>
+      {shown === 'files' && (
+        <div role="tabpanel" id="work-files" aria-labelledby="work-tab-files" className="space-y-7">
+          <div>
+            <nav aria-label="文件夹位置" className="flex flex-wrap items-center gap-1 text-sm">
+              <button type="button" onClick={() => onOpenDir('')} disabled={!dir} className={cn('rounded font-semibold enabled:cursor-pointer enabled:text-muted-foreground enabled:hover:text-foreground', FOCUS)}>
+                全部文件
+              </button>
+              {crumbs.map((name, i) => {
+                const last = i === crumbs.length - 1
+                return (
+                  <span key={i} className="flex items-center gap-1">
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    <button type="button" disabled={last} onClick={() => onOpenDir(base + crumbs.slice(0, i + 1).join('/'))} className={cn('rounded enabled:cursor-pointer enabled:text-muted-foreground enabled:hover:text-foreground', last && 'font-semibold', FOCUS)}>
+                      {FOLDER_LABEL[name.toLowerCase()] || name}
                     </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+                  </span>
+                )
+              })}
+            </nav>
+            {!dir && <p className="mt-1 text-xs text-muted-foreground">做这条作品用到的成片、素材和工程文件。</p>}
+            <FolderPath path={`${HOME}/media/${projectId}/posts/${postId}/${dir ? `${dir}/` : ''}`} />
+          </div>
 
-          <Section title="图片" count={images.length}>
-            {(n) => (
-              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                {images.slice(0, n).map((f) => (
-                  <li key={f.path}>
-                    <button type="button" onClick={() => onOpenImage(f.url)} title={`${f.name} · ${formatSize(f.size)}`} className={cn('w-full cursor-zoom-in overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
-                      <img src={f.url} alt="" loading="lazy" className="h-28 w-full bg-muted/40 object-contain" />
-                      <span className="flex items-center gap-1.5 px-2.5 py-1.5">
-                        <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">{f.name}</span>
-                        {usedBy(f)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+          {error ? (
+            <Card role="alert" className="p-8 text-center text-sm text-muted-foreground">{error}</Card>
+          ) : !data ? (
+            <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" aria-label="正在读取文件夹" />
+          ) : (
+            <div key={dir} className="space-y-7">
+              <Section title="文件夹" count={data.folders.length}>
+                {(n) => (
+                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {data.folders.slice(0, n).map((f) => {
+                      const label = FOLDER_LABEL[f.name.toLowerCase()]
+                      return (
+                        <li key={f.path}>
+                          <button type="button" onClick={() => onOpenDir(f.path)} className={cn('w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
+                            <span className="flex h-24 items-center justify-center gap-px overflow-hidden bg-muted/50">
+                              {f.thumbs.length ? (
+                                f.thumbs.map((t) => <img key={t} src={t} alt="" loading="lazy" className="h-full min-w-0 flex-1 object-cover" />)
+                              ) : f.clip ? (
+                                <video src={`${f.clip}#t=1`} preload="metadata" muted playsInline tabIndex={-1} className="h-full w-full object-cover" />
+                              ) : (
+                                <Folder className="h-8 w-8 text-muted-foreground/60" />
+                              )}
+                            </span>
+                            <span className="flex items-baseline gap-2 px-3.5 py-2.5">
+                              <span className="truncate text-sm font-medium" title={f.name}>{label || f.name}</span>
+                              {label && <span className="truncate font-mono text-[11px] text-muted-foreground">{f.name}</span>}
+                              <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">{f.count} 项</span>
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </Section>
 
-          <Section title="声音" count={audio.length}>
-            {(n) => (
-              <ul className="grid gap-3 md:grid-cols-2">
-                {audio.slice(0, n).map((f) => (
-                  <li key={f.path} className="rounded-xl border border-border bg-card px-3.5 py-3">
-                    <div className="mb-2 flex items-center justify-between gap-3">
-                      <span className="truncate text-sm" title={f.name}>{f.name}</span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatSize(f.size)}</span>
-                    </div>
-                    <audio src={f.url} controls preload="none" className="h-9 w-full" />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+              <Section title="视频" count={videos.length}>
+                {(n) => (
+                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {videos.slice(0, n).map((f) => (
+                      <li key={f.path}>
+                        <button type="button" onClick={() => setOpen(f)} className={cn('w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
+                          <span className="relative block h-36 bg-black">
+                            <video src={`${f.url}#t=1`} preload="metadata" muted playsInline tabIndex={-1} className="h-full w-full object-contain" />
+                            <span className="absolute inset-0 flex items-center justify-center">
+                              <span className="rounded-full bg-black/60 p-2.5"><Play className="h-4 w-4 fill-white text-white" /></span>
+                            </span>
+                          </span>
+                          <span className="flex items-center gap-2 px-3.5 py-2.5">
+                            <span className="min-w-0 flex-1 truncate text-sm" title={f.name}>{f.name}</span>
+                            {usedBy(f)}
+                            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatSize(f.size)}</span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
 
-          <Section title="文稿" count={texts.length}>
-            {(n) => <ul className="grid gap-2 md:grid-cols-2">{texts.slice(0, n).map(row)}</ul>}
-          </Section>
+              <Section title="图片" count={images.length}>
+                {(n) => (
+                  <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                    {images.slice(0, n).map((f) => (
+                      <li key={f.path}>
+                        <button type="button" onClick={() => onOpenImage(f.url)} title={`${f.name} · ${formatSize(f.size)}`} className={cn('w-full cursor-zoom-in overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary/50', FOCUS)}>
+                          <img src={f.url} alt="" loading="lazy" className="h-28 w-full bg-muted/40 object-contain" />
+                          <span className="flex items-center gap-1.5 px-2.5 py-1.5">
+                            <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">{f.name}</span>
+                            {usedBy(f)}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
 
-          {rest.length > 0 && (
-            <details>
-              <summary className={cn('cursor-pointer rounded text-sm font-semibold', FOCUS)}>
-                工程文件 <span className="font-normal tabular-nums text-muted-foreground">{rest.length}</span>
-                <span className="ml-2 text-xs font-normal text-muted-foreground">脚本和中间产物，平时不用看</span>
-              </summary>
-              <ul className="mt-3 grid gap-2 md:grid-cols-2">{rest.slice(0, 200).map(row)}</ul>
-            </details>
-          )}
+              <Section title="声音" count={audio.length}>
+                {(n) => (
+                  <ul className="grid gap-3 md:grid-cols-2">
+                    {audio.slice(0, n).map((f) => (
+                      <li key={f.path} className="rounded-xl border border-border bg-card px-3.5 py-3">
+                        <div className="mb-2 flex items-center justify-between gap-3">
+                          <span className="truncate text-sm" title={f.name}>{f.name}</span>
+                          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatSize(f.size)}</span>
+                        </div>
+                        <audio src={f.url} controls preload="none" className="h-9 w-full" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
 
-          {data.folders.length + data.files.length === 0 && !(!dir && draft) && (
-            <Card className="p-10 text-center text-sm text-muted-foreground">{dir ? '这个文件夹是空的。' : '这里还没有东西。稿子、素材和成片放进作品的 raw 文件夹，就会出现在这里。'}</Card>
+              <Section title="文稿" count={texts.length}>
+                {(n) => <ul className="grid gap-2 md:grid-cols-2">{texts.slice(0, n).map(row)}</ul>}
+              </Section>
+
+              {rest.length > 0 && (
+                <details>
+                  <summary className={cn('cursor-pointer rounded text-sm font-semibold', FOCUS)}>
+                    工程文件 <span className="font-normal tabular-nums text-muted-foreground">{rest.length}</span>
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">脚本和中间产物，平时不用看</span>
+                  </summary>
+                  <ul className="mt-3 grid gap-2 md:grid-cols-2">{rest.slice(0, 200).map(row)}</ul>
+                </details>
+              )}
+
+              {data.folders.length + data.files.length === 0 && !(!dir && draft) && (
+                <Card className="p-10 text-center text-sm text-muted-foreground">{dir ? '这个文件夹是空的。' : '这里还没有东西。稿子、素材和成片放进作品的 raw 文件夹，就会出现在这里。'}</Card>
+              )}
+            </div>
           )}
         </div>
       )}

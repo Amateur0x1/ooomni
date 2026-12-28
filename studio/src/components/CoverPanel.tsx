@@ -15,7 +15,6 @@ interface Cover { path: string; name: string; url: string; size: number; note: s
 interface Data { titles: { items: Title[]; version: string }; covers: Cover[]; config: PostPublishConfig; ask: string }
 interface Slot { platform: PublishPlatform; landscape?: boolean }
 
-const FOLDED = 'ooomni:cover-folded' // 收起来以后，换一条作品也还是收着
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 // 每种比例能放到哪些平台
 const SHAPES: { name: string; ratio: number; slots: Slot[] }[] = [
@@ -58,7 +57,6 @@ export function CoverPanel({ projectId, postId, account, onConfig, onOpenImage }
   const [shapes, setShapes] = useState<Record<string, number>>({})
   const [noting, setNoting] = useState('')
   const [copied, setCopied] = useState(false)
-  const [folded, setFolded] = useState(() => localStorage.getItem(FOLDED) === '1')
   const queue = useRef(Promise.resolve())
   const latest = useRef('') // 标题文件的版本，排队保存时要用最新的
   const dirty = Boolean(data) && JSON.stringify(items) !== JSON.stringify(data!.titles.items)
@@ -136,12 +134,12 @@ export function CoverPanel({ projectId, postId, account, onConfig, onOpenImage }
 
   return (
     <Card className="overflow-hidden">
-      <header className={cn('flex flex-wrap items-center gap-2 px-5', folded ? 'py-2.5' : 'border-b border-border py-3')}>
+      <header className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
         <h2 className="flex flex-1 items-center gap-2 text-sm font-semibold">
           <Type className="h-4 w-4 text-primary" />
           标题和封面
         </h2>
-        {!folded && <Button
+        <Button
           size="sm"
           variant={notes ? 'default' : 'outline'}
           onClick={async () => {
@@ -156,21 +154,10 @@ export function CoverPanel({ projectId, postId, account, onConfig, onOpenImage }
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? '已复制，去发给 AI' : notes ? `复制给 AI 改（${notes} 处）` : '复制给 AI，让它想'}
-        </Button>}
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-expanded={!folded}
-          onClick={() => {
-            localStorage.setItem(FOLDED, folded ? '' : '1')
-            setFolded(!folded)
-          }}
-        >
-          {folded ? '展开' : '收起'}
         </Button>
       </header>
 
-      <div className={cn('space-y-6 p-5', folded && 'hidden')}>
+      <div className="space-y-6 p-5">
         {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
         <div className="flex flex-col gap-6 sm:flex-row">
           <div className="min-w-0 flex-1">

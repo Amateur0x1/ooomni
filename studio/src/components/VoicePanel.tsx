@@ -51,7 +51,7 @@ function CopyButton({ text, label, primary }: { text: string; label: string; pri
 }
 
 /** 口播：整条听、按段听、一句一句听，边听边标，标完复制给 AI */
-export function VoicePanel({ projectId, postId }: { projectId: string; postId: string }) {
+export function VoicePanel({ projectId, postId, active }: { projectId: string; postId: string; active: boolean }) {
   const [data, setData] = useState<VoiceData | null>(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState<Set<number>>(new Set())
@@ -103,6 +103,13 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
     },
     [projectId, postId],
   )
+
+  // 切到别的页签就别再响了
+  useEffect(() => {
+    if (active) return
+    audio.current?.pause()
+    sample.current?.pause()
+  }, [active])
 
   // timeupdate 一秒只有几次，会念到下一句去，所以逐帧看
   useEffect(() => {
@@ -291,7 +298,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
         )}
       </div>
 
-      {view === 'record' && <div className="mt-4"><VoiceRecord data={data.recording} target={target} onSave={save} /></div>}
+      {active && view === 'record' && <div className="mt-4"><VoiceRecord data={data.recording} target={target} onSave={save} /></div>}
 
       {built && view === 'listen' && (<>
       <div className="flex items-center gap-3 px-5 pt-4">

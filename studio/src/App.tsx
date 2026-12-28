@@ -1347,7 +1347,9 @@ export default function App() {
                       projectId={activeProject.id}
                       postId={activePost.id}
                       dir={route.view === 'projects' ? route.dir : ''}
-                      onOpenDir={(dir) => navigate(buildProjectPath(activeProject.id, activePost.id, 'raw', dir))}
+                      part={route.view === 'projects' ? route.part : 'cover'}
+                      onOpenPart={(part) => navigate(buildProjectPath(activeProject.id, activePost.id, 'raw', '', part))}
+                      onOpenDir={(dir) => navigate(buildProjectPath(activeProject.id, activePost.id, 'raw', dir, 'files'))}
                       draft={activePost.draft}
                       config={activePost.publishConfig}
                       onOpenImage={setLightbox}

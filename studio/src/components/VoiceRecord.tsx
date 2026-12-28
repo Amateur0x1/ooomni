@@ -29,6 +29,7 @@ export function VoiceRecord({ data, target, onSave }: { data: Recording; target:
   const [playing, setPlaying] = useState('')
   const micNow = useRef<OpenMic | null>(null)
   const gone = useRef(false)
+  const leave = useRef(() => {}) // 录到一半切走：把录到的存好，再关麦克风
   const meter = useRef<HTMLSpanElement>(null)
   const audio = useRef<HTMLAudioElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -42,7 +43,7 @@ export function VoiceRecord({ data, target, onSave }: { data: Recording; target:
     stage.current?.focus({ preventScroll: true })
     return () => {
       gone.current = true
-      micNow.current?.close()
+      leave.current()
     }
   }, [])
 
@@ -82,6 +83,12 @@ export function VoiceRecord({ data, target, onSave }: { data: Recording; target:
     setState('saving')
     await keep({ line: line.line, text: line.text, blob: await m.stop() })
   }, [keep, line])
+
+  leave.current = () => {
+    const m = micNow.current
+    if (recording && m && line) void m.stop().then((blob) => keep({ line: line.line, text: line.text, blob })).finally(m.close)
+    else m?.close()
+  }
 
   const start = async () => {
     if (!line || state !== 'idle') return

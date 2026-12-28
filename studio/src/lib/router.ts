@@ -5,6 +5,9 @@ import type { PublishPlatform } from '@/lib/xhsExtensionBridge'
 
 // 作品页的页签就是平台（对应同名文件夹），外加创作专区（raw）
 export type PostTab = PublishPlatform | 'raw'
+// 创作专区里的二级页签，按做的顺序排
+export const WORK_TABS = ['cover', 'voice', 'draft', 'files'] as const
+export type WorkTab = (typeof WORK_TABS)[number]
 export type AssetTab = 'all' | 'sfx' | 'bgm' | 'image' | 'video'
 
 export type StudioRoute =
@@ -14,6 +17,7 @@ export type StudioRoute =
       postId: string | null
       postTab: PostTab | null
       dir: string // 创作专区里打开的文件夹
+      part: WorkTab
     }
   | { view: 'create'; projectId: string } // 创作与发布：这个账号的作品列表
   | { view: 'skills'; skill: string | null; owner: string | null } // owner：哪个账号自己的，null 是公共的
@@ -105,6 +109,7 @@ export function parseRoute(pathname: string, search: string): StudioRoute {
       postId,
       postTab,
       dir: params.get('dir') || '',
+      part: params.get('dir') ? 'files' : WORK_TABS.find((t) => t === params.get('part')) || 'cover',
     }
   }
 
@@ -114,6 +119,7 @@ export function parseRoute(pathname: string, search: string): StudioRoute {
     postId: null,
     postTab: null,
     dir: '',
+    part: 'cover',
   }
 }
 
@@ -122,6 +128,7 @@ export function buildProjectPath(
   postId?: string | null,
   postTab?: PostTab | null,
   dir?: string,
+  part?: WorkTab,
 ): string {
   if (!projectId) return '/'
   let p = `/projects/${encodeURIComponent(projectId)}`
@@ -129,6 +136,7 @@ export function buildProjectPath(
     p += `/${encodeURIComponent(postId)}`
     if (postTab) p += `/${encodeURIComponent(postTab)}`
     if (dir) p += `?${new URLSearchParams({ dir })}`
+    else if (part && part !== 'cover') p += `?${new URLSearchParams({ part })}`
   }
   return p
 }
