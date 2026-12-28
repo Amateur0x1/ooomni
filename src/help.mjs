@@ -317,6 +317,7 @@ const VOICE = {
     'Runs Qwen3-TTS 1.7B on this computer, for free and offline. Apple silicon Macs only for now. It has to be installed once: `ooomni voice setup`.',
     'A post keeps its voice-over in raw/voiceover/: script.txt (what is read), full.m4a (all of it), sections/ (each section).',
     'The user can record any line in Studio, under 口播, 录音. A recorded line replaces the one of the AI, is never read by the AI again, and stays when only punctuation changes.',
+    'The user may have turned the AI voice off (`ooomni config`). Then only help with the script and let them record it in Studio; do not suggest reading it aloud.',
     'Only clone the voice of the user, or of someone who agreed. Ask, never assume.',
     'You cannot hear it. The user listens in Studio (the post, 创作专区, 口播), marks lines while listening, and pastes the list to you.',
   ],
@@ -557,6 +558,18 @@ export const HELP = {
   forecast: FORECAST,
   finance: FINANCE,
   voice: VOICE,
+  config: {
+    summary: "The user's settings, the same ones as 设置 in Studio",
+    risk: 'write',
+    when: ['The user wants to turn something on or off, e.g. the AI voice (AI 配音, 语音模型).'],
+    usage: ['ooomni config', 'ooomni config <name> [on|off]'],
+    notes: [
+      'Without a name: every setting, whether it is on, and what it is. Without on or off: just that one.',
+      'ai-voice: may the AI read voice-overs aloud. Off: Studio only offers writing the script and recording it, and `ooomni voice say` reads nothing. Voices, models and finished sound all stay.',
+      'Only change one when the user asked.',
+    ],
+    examples: ['ooomni config', 'ooomni config ai-voice off'],
+  },
   starter: {
     summary: 'Starter pack: sounds that may be used commercially, and skills that make a first video',
     risk: 'write',

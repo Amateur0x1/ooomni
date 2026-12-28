@@ -239,6 +239,7 @@ export default function App() {
   const extension = useExtension()
   const [hideTip, setHideTip] = useState(() => localStorage.getItem('studio-extension-tip') || '')
   const [skills, setSkills] = useState<SkillItem[]>([])
+  const [aiVoice, setAiVoice] = useState(false)
   const [voices, setVoices] = useState<{ name: string; account: string }[]>([])
 
   const loadData = async () => {
@@ -251,6 +252,7 @@ export default function App() {
       setProjects((data.projects || []).map((p: ProjectItem) => ({ ...p, research: p.research || [], profile: p.profile || { bio: '', positioning: '', audience: '' }, project: p.project || { id: p.id, name: p.name } })))
       setSkills(data.skills || [])
       setVoices(data.voices || [])
+      setAiVoice(Boolean(data.aiVoice))
       setAssets(data.assets || [])
       // 旧后台没有 assets 这一项：不是没有素材，是后台要重启
       setServerStale(!data.assets || !data.skills || Boolean(data.stale))
@@ -624,6 +626,7 @@ export default function App() {
         activePostId={activePost?.id || null}
         counts={{ connectors: bound?.projectId === account?.id && bound ? `${bound.count}/${PLATFORMS.length}` : undefined, topics: account?.schedule.filter((i) => !i.date && i.status !== 'published').length || 0, research: account?.research.filter((r) => !r.raw).length || 0, references: accountRefs.length, assets: assets.filter((a) => !a.account).length, skills: skills.filter((s) => !s.account).length, voices: voices.filter((v) => !v.account).length, ownVoices: voices.filter((v) => account && v.account === account.id).length, ownAssets: assets.filter((a) => account && a.account === account.id).length, ownSkills: skills.filter((s) => account && s.account === account.id).length }}
         dark={dark}
+        aiVoice={aiVoice}
         extensionTodo={extension.status === 'missing' || extension.status === 'old'}
         loading={loading}
         onSelectAccount={selectAccount}

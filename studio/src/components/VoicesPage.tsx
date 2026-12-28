@@ -21,7 +21,7 @@ export interface VoiceItem {
 export interface VoiceLibrary {
   voices: VoiceItem[]
   presets: { id: string; text: string }[]
-  engine: { supported: boolean; quality: string; clone: boolean; preset: boolean }
+  engine: { on: boolean; supported: boolean; quality: string; clone: boolean; preset: boolean }
 }
 
 /** 音色库：owner 是哪个账号专用的，null 是公用的 */

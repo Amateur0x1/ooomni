@@ -151,7 +151,7 @@ test('对稿：读出来再存回去一个字不差；念的时候不会念到�
 })
 
 test('对稿：存、定稿、再改就不算定稿；别处改过不会盖掉', () => {
-  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => true })
   const at = { projectId: 'kitchen', postId: 'M01' }
   assert.deepEqual(voice.read(at).script, { version: '', items: [], approved: false, ask: '' })
   const line = (text: string, note = '') => ({ type: 'line', text, pause: null, note })
@@ -169,7 +169,7 @@ test('Studio：标一句、取消、换音色，给 AI 的话跟着变', () => {
   own('认真')
   own('别人家的', { account: 'travel' })
   const { vo } = made()
-  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => true })
   const at = { projectId: 'kitchen', postId: 'M01' }
   const d = voice.read(at)
   assert.equal(d.ask, '')
@@ -232,7 +232,7 @@ test('管理音色：改名时作品跟着走，换归属，删掉的能找回',
 })
 
 test('音色页：加、改、删走同一套规则，别的账号名不收', async () => {
-  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => true })
   const wav = fs.readFileSync(wavOf(10)).toString('base64')
   const add = { op: 'add', kind: 'clone', name: '新的', account: 'kitchen', said: '原话', rights: 'own', wav }
   await assert.rejects(voice.manage({ ...add, account: '../x' }), /没有这个账号/)
@@ -305,7 +305,7 @@ test('录音：稿子改了也不丢，能放到新的那句；删掉的能找�
   const { vo } = made()
   const a = vo.plan('sig')[2]
   const t = vo.record({ line: a.line, text: a.text, wav: spoken(1) } as any)
-  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => true })
   const at = { projectId: 'kitchen', postId: 'M01' }
   fs.writeFileSync(vo.at('script.txt'), vo.source().replace('第三句。', '换过的。'))
   const d = voice.read(at)
@@ -320,7 +320,7 @@ test('录音：稿子改了也不丢，能放到新的那句；删掉的能找�
 })
 
 test('录音：没有音色也行，全部自己录完就拼好了', () => {
-  const voice = createVoice({ root, mediaRoot: path.join(root, 'media') })
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => true })
   const at = { projectId: 'kitchen', postId: 'M01' }
   let d: any = voice.save({ ...at, items: [{ type: 'line', text: '一句。' }, { type: 'line', text: '两句。' }], version: '' })
   const wav = spoken(1).toString('base64')
@@ -330,4 +330,23 @@ test('录音：没有音色也行，全部自己录完就拼好了', () => {
   }
   assert.equal(d.built.lines.length, 2)
   assert.equal(d.outdated, false)
+})
+
+test('AI 配音关掉：不再叫 AI 念，稿子和录音照常；命令行和网页看到的一样', () => {
+  const { vo } = made()
+  const env = { ...process.env, XDG_CONFIG_HOME: path.join(root, 'config'), OOOMNI_HOME: root }
+  const cli = (...args: string[]) => spawnSync('node', [fileURLToPath(new URL('../bin/ooomni.mjs', import.meta.url)), ...args], { encoding: 'utf8', env })
+  assert.match(cli('config').stdout, /^ai-voice\toff\t/) // 没装过，也没选过
+  cli('config', 'ai-voice', 'on')
+  assert.equal(cli('config', 'ai-voice').stdout.trim(), 'on')
+  assert.equal(cli('config', 'ai-voice', '也许').status, 1)
+  assert.equal(cli('config', 'nope').status, 1)
+  cli('config', 'ai-voice', 'off')
+  assert.match(cli('voice', 'try', 'x').stderr, /关掉了 AI 配音/)
+  fs.writeFileSync(vo.at('script.txt'), vo.source() + '新的一句。\n')
+  assert.match(cli('voice', 'say', 'M01').stderr, /第 5 句还没有声音/)
+  const at = { projectId: 'kitchen', postId: 'M01' }
+  const voice = createVoice({ root, mediaRoot: path.join(root, 'media'), ai: () => false })
+  const d = voice.save({ ...at, items: voice.read(at).script.items, version: voice.read(at).script.version, approve: true })
+  assert.deepEqual([d.ai, d.script.approved, d.script.ask], [false, true, ''])
 })

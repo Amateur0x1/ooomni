@@ -50,6 +50,16 @@ export function engine(wanted) {
   return { python, quality, models };
 }
 
+/**
+ * Does the user want the AI to read at all? Until they say so, it is on when something is installed.
+ * off is only true when they turned it off themselves.
+ */
+export function aiVoice() {
+  const { speak } = readJson(FILE) || {};
+  return { on: typeof speak === 'boolean' ? speak : Boolean(engine().python), off: speak === false };
+}
+export const setAiVoice = (on) => remember({ speak: Boolean(on) });
+
 export const useQuality = (quality) => remember({ quality });
 
 const remember = (patch) => {

@@ -680,6 +680,7 @@ function scanProjects() {
     assets: scanAssets(),
     skills: scanSkills(skillRoots()),
     voices: voice.owners(),
+    aiVoice: voice.ai(),
     stale: isStale(),
     marketReferences: scanMarketReferences(),
   }

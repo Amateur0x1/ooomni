@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createVoices, PRESETS, TRY } from '../src/voice/library.mjs'
 import { askFor, askScript, FOLDER, openVoiceover } from '../src/voice/voiceover.mjs'
-import { engine, needEngine, speak as speakAloud, supported } from '../src/voice/engine.mjs'
+import { aiVoice, engine, needEngine, setAiVoice, speak as speakAloud, supported } from '../src/voice/engine.mjs'
 import { CMD } from '../src/workspace.mjs'
 import { checkOwner } from './owner.mjs'
 
@@ -13,7 +13,7 @@ const MAX_BODY = 12e6 // 一句最长 40 秒，原声加上转好的，编码后
 
 const plainName = (s) => typeof s === 'string' && s && !s.startsWith('.') && !/[\\/]/.test(s)
 
-export function createVoice({ root, mediaRoot, speak = speakAloud }) {
+export function createVoice({ root, mediaRoot, speak = speakAloud, ai = () => aiVoice().on }) {
   const voices = createVoices(root)
   const open = (projectId, postId) => {
     const dir = [projectId, postId].every(plainName) && path.join(mediaRoot, projectId, 'posts', postId)
@@ -70,13 +70,15 @@ export function createVoice({ root, mediaRoot, speak = speakAloud }) {
     const marks = built ? vo.marks() : []
     const script = vo.script()
     const approved = vo.approved()
+    const on = ai()
     const media = (file, v = built.madeAt) => `/media/${[projectId, 'posts', postId, ...FOLDER.split('/'), ...file.split('/')].map(encodeURIComponent).join('/')}?v=${encodeURIComponent(v)}`
     const share = (file) => {
       const m4a = file.replace(/\.wav$/, '.m4a')
       return media(fs.existsSync(vo.at(m4a)) ? m4a : file)
     }
     return {
-      script: { ...script, approved, ask: askScript(postId, script.items, approved, CMD, chosen) },
+      script: { ...script, approved, ask: askScript(postId, script.items, approved && on, CMD, chosen) },
+      ai: on,
       chosen,
       outdated: vo.outdated(),
       built: built && {
@@ -86,7 +88,7 @@ export function createVoice({ root, mediaRoot, speak = speakAloud }) {
       },
       recording: recording(vo, media),
       marks: marks.map(({ key, kind, note }) => ({ key, kind, note })),
-      ask: built && (marks.length || chosen !== built.voice) ? askFor(postId, marks, CMD, chosen === built.voice ? '' : chosen) : '',
+      ask: built && (marks.length || (on && chosen !== built.voice)) ? askFor(postId, marks, CMD, !on || chosen === built.voice ? '' : chosen) : '',
       voices: voices.forAccount(projectId).map((v) => ({
         name: v.name,
         about: about(v),
@@ -139,13 +141,13 @@ export function createVoice({ root, mediaRoot, speak = speakAloud }) {
         return { name: v.name, kind: v.kind, about: about(v), account: v.account, said: v.said || '', style: v.style || '', sample: url('sample', v.sample), preview: url('preview', v.preview), used: used[v.name] || [] }
       }),
       presets: Object.entries(PRESETS).map(([id, text]) => ({ id, text })),
-      engine: { supported: supported(), quality: e.quality, clone: Boolean(e.python && e.models.clone), preset: Boolean(e.python && e.models.preset) },
+      engine: { on: ai(), supported: supported(), quality: e.quality, clone: Boolean(e.python && e.models.clone), preset: Boolean(e.python && e.models.preset) },
     }
   }
 
   let speaking = false
   /**
-   * { op: add | edit | remove | preview, name, ... }
+   * { op: add | edit | remove | preview, name, ... }；{ op: ai, on } 开关 AI 配音
    * @param {Record<string, any>} body
    */
   async function manage({ op, name, ...b }) {
@@ -161,6 +163,7 @@ export function createVoice({ root, mediaRoot, speak = speakAloud }) {
       }
     } else if (op === 'edit') voices.edit(name, { to: b.to, account: b.account, said: b.said, style: b.style })
     else if (op === 'remove') voices.remove(name)
+    else if (op === 'ai') setAiVoice(b.on === true)
     else if (op === 'preview') {
       const v = voices.get(name)
       needEngine(v.kind)
@@ -217,5 +220,5 @@ export function createVoice({ root, mediaRoot, speak = speakAloud }) {
     return true
   }
 
-  return { read, save, library, manage, owners: () => voices.list().map((v) => ({ name: v.name, account: v.account })), handle }
+  return { read, save, library, manage, ai, owners: () => voices.list().map((v) => ({ name: v.name, account: v.account })), handle }
 }

@@ -20,12 +20,14 @@ import {
   Plug,
   Puzzle,
   RefreshCw,
+  Settings,
   Star,
   Sun,
   Wallet,
   WandSparkles,
   X,
 } from 'lucide-react'
+import { SettingsDialog } from '@/components/SettingsDialog'
 import { ContactDialog } from '@/components/ContactDialog'
 import { Button } from '@/components/ui/button'
 import { REPO_URL } from '@/lib/project'
@@ -193,6 +195,7 @@ interface AppSidebarProps {
   onSelectAccount: (id: string | null) => void
   onNavigate: (view: SidebarView) => void
   onOpenPost: (postId: string) => void
+  aiVoice: boolean // 关掉 AI 配音，就不用管音色
   onRefresh: () => void
   onToggleDark: () => void
 }
@@ -205,6 +208,7 @@ export function AppSidebar(props: AppSidebarProps) {
   const collapsed = pinned || scrolled
   const [mobileOpen, setMobileOpen] = useState(false)
   const [contact, setContact] = useState(false)
+  const [settings, setSettings] = useState(false)
 
   useEffect(() => {
     localStorage.setItem('studio-sidebar', pinned ? 'collapsed' : 'open')
@@ -257,6 +261,7 @@ export function AppSidebar(props: AppSidebarProps) {
   return (
     <>
       {contact && <ContactDialog onClose={() => setContact(false)} />}
+      {settings && <SettingsDialog onChanged={props.onRefresh} onClose={() => setSettings(false)} />}
       {/* 窄屏：一条细栏加抽屉 */}
       <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background px-3 py-2 md:hidden">
         <Button variant="ghost" size="icon" aria-label="打开导航" onClick={() => setMobileOpen(true)}>
@@ -276,6 +281,10 @@ export function AppSidebar(props: AppSidebarProps) {
                 setMobileOpen(false)
                 setContact(true)
               }}
+              onSettings={() => {
+                setMobileOpen(false)
+                setSettings(true)
+              }}
             />
           </aside>
         </div>
@@ -286,7 +295,7 @@ export function AppSidebar(props: AppSidebarProps) {
         data-sidebar
         className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col whitespace-nowrap border-r border-border bg-card md:flex', collapsed ? 'w-16' : 'w-64')}
       >
-        <SidebarBody {...props} collapsed={collapsed} onToggleCollapse={toggle} onContact={() => setContact(true)} />
+        <SidebarBody {...props} collapsed={collapsed} onToggleCollapse={toggle} onContact={() => setContact(true)} onSettings={() => setSettings(true)} />
       </aside>
     </>
   )
@@ -304,13 +313,15 @@ function SidebarBody({
   onSelectAccount,
   onNavigate,
   onOpenPost,
+  aiVoice,
   onRefresh,
   onToggleDark,
   collapsed,
   onContact,
+  onSettings,
   onToggleCollapse,
   onClose,
-}: AppSidebarProps & { collapsed: boolean; onContact: () => void; onToggleCollapse?: () => void; onClose?: () => void }) {
+}: AppSidebarProps & { collapsed: boolean; onContact: () => void; onSettings: () => void; onToggleCollapse?: () => void; onClose?: () => void }) {
   const done = (fn: () => void) => () => {
     fn()
     onClose?.()
@@ -464,14 +475,14 @@ function SidebarBody({
             {group(`${account.name}的资料`)}
             {item('references', '参考', Bookmark, counts.references)}
             {item('ownAssets', '素材', Layers, counts.ownAssets, `${account.name}的素材`)}
-            {item('ownVoices', '音色', AudioLines, counts.ownVoices, `${account.name}的音色`)}
+            {aiVoice && item('ownVoices', '音色', AudioLines, counts.ownVoices, `${account.name}的音色`)}
             {item('ownSkills', 'Skills', WandSparkles, counts.ownSkills, `${account.name}的 Skills`)}
           </>
         )}
 
         {group('公共资料')}
         {item('assets', '素材', Layers, counts.assets, '公共素材')}
-        {item('voices', '音色', AudioLines, counts.voices, '公共音色')}
+        {aiVoice && item('voices', '音色', AudioLines, counts.voices, '公共音色')}
         {item('skills', 'Skills', WandSparkles, counts.skills, '公共 Skills')}
         {item('extension', '浏览器插件', Puzzle, extensionTodo ? '去看看' : undefined)}
       </nav>
@@ -497,6 +508,9 @@ function SidebarBody({
         >
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
           {!collapsed && <span className="truncate">刷新内容</span>}
+        </Button>
+        <Button variant="ghost" size="icon" className={cn('text-muted-foreground', !collapsed && 'h-8 w-8')} onClick={onSettings} aria-label="设置" title="设置">
+          <Settings className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"

@@ -26,6 +26,7 @@ Ooomni 是装在用户电脑上的自媒体工作台。你用命令行 `ooomni` 
 | 沿用以前的做法 | `ooomni skill list`，再用 `ooomni skill show <名字>` 读合适的那份 |
 | 做一条短片，或者素材库还是空的 | 问过用户再运行 `ooomni starter` 装上手包，然后 `ooomni skill show quick-film` |
 | 做口播、配音，或者贴来一份口播标记 | `ooomni voice --help` |
+| 开关某个功能，比如 AI 配音（语音模型） | `ooomni config --help` |
 | 找音效、音乐、图片 | 先用 `ooomni assets find <词>` 找自己的素材库，没有再去外面找，并看清授权 |
 | 看数据：播放、每天新增、哪条好 | `ooomni data show`、`ooomni data posts --sort views`。数字旧了，先跟用户说浏览器会自己开几个标签页，再运行 `ooomni data sync` |
 | 猜播放量、复盘 | `ooomni forecast --help` |

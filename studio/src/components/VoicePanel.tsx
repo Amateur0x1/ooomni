@@ -12,6 +12,7 @@ interface Line { n: number; key: string; mine?: boolean; text: string; section: 
 interface Mark { key: string; kind: Kind; note: string }
 interface VoiceData {
   script: VoiceScriptData
+  ai: boolean // 设置里的 AI 配音
   chosen: string
   outdated: boolean
   built: null | { voice: string; seconds: number; madeAt: string; url: string; download: string; sections: { name: string; start: number; end: number; download: string }[]; lines: Line[] }
@@ -153,7 +154,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
 
   const kinds = (line: Line) => (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label={`标记第 ${line.n} 句`}>
-      {KINDS.filter(([kind]) => !(line.mine && kind === 'redo')).map(([kind, label]) => {
+      {KINDS.filter(([kind]) => !((line.mine || !data?.ai) && kind === 'redo')).map(([kind, label]) => {
         const on = mark(line.key)?.kind === kind
         return (
           <button
@@ -189,14 +190,14 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
         <Mic className="h-4 w-4 shrink-0 text-primary" />
         <p className="min-w-0 flex-1 basis-60 text-sm">
           <span className="font-semibold">口播</span>
-          <span className="ml-2 text-muted-foreground">先对稿，定稿后让 AI 用你的声音念。</span>
+          <span className="ml-2 text-muted-foreground">{data.ai ? '先对稿，定稿后让 AI 用你的声音念，或者自己录。' : '先写好稿子，再一句一句录。'}</span>
         </p>
         <Button size="sm" variant="ghost" onClick={() => setWriting(true)}>自己写</Button>
         <CopyButton text={`用 ooomni voice 给 ${postId} 准备口播：把稿子拆成一句一行，写进 raw/voiceover/script.txt。先不要生成声音，我看过稿子再说。`} label="让 AI 拆稿子" />
       </Card>
     )
 
-  const voiceChanged = Boolean(built) && data.chosen !== built?.voice
+  const voiceChanged = data.ai && Boolean(built) && data.chosen !== built?.voice
   const view = tab === 'record' ? 'record' : built ? tab ?? (data.outdated && !voiceChanged ? 'script' : 'listen') : 'script'
   return (
     <Card className="overflow-hidden">
@@ -213,7 +214,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
               role="tab"
               aria-selected={view === key}
               disabled={key === 'listen' ? !built : key === 'record' && !data.recording.lines.length}
-              title={key === 'listen' && !built ? '定稿后让 AI 念出来，或者自己录完，就能听了' : undefined}
+              title={key === 'listen' && !built ? data.ai ? '定稿后让 AI 念出来，或者自己录完，就能听了' : '每一句都录好，就能听了' : undefined}
               onClick={() => { audio.current?.pause(); setTarget(''); setTab(key) }}
               className={cn('cursor-pointer rounded-md px-3 py-1 text-xs font-medium disabled:cursor-default disabled:opacity-40', view === key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground', FOCUS)}
             >
@@ -221,13 +222,15 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
             </button>
           ))}
         </div>
+          {data.ai && (
           <button type="button" aria-expanded={showVoices} onClick={() => setShowVoices((v) => !v)} className={cn('ml-auto inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-accent', FOCUS)}>
             <span className="truncate">{data.chosen || '选音色'}</span>
             <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform', showVoices && 'rotate-180')} />
           </button>
+          )}
       </div>
 
-      {showVoices && (
+      {data.ai && showVoices && (
         <div className="mx-5 mt-3 rounded-lg border border-border">
           <ul className="divide-y divide-border">
             {data.voices.map((v) => (
@@ -274,6 +277,12 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
       {/* 切去试听只是藏起来，没保存的修改还在 */}
       <div className={cn('mt-4', view !== 'script' && 'hidden')}>
         <VoiceScript script={data.script} spoken={built ? built.lines.map((l) => l.text) : null} start={writing} onSave={(items, version, approve) => save({ items, version, approve })} />
+        {!data.ai && data.script.approved && !data.script.ask && (
+          <div className="flex flex-wrap items-center gap-3 border-t border-border px-5 py-3.5">
+            <p className="min-w-0 flex-1 text-xs text-muted-foreground">定稿了，去录音。</p>
+            <Button size="sm" onClick={() => setTab('record')}><Mic className="h-3.5 w-3.5" />开始录</Button>
+          </div>
+        )}
         {data.script.ask && (
           <div className="flex flex-wrap items-center gap-3 border-t border-border px-5 py-3.5">
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">{data.script.approved ? '定稿了，让 AI 念出来。' : '留的话存好了，让 AI 去改。'}</p>
@@ -323,7 +332,7 @@ export function VoicePanel({ projectId, postId }: { projectId: string; postId: s
         </div>
       )}
 
-      {data.outdated && !voiceChanged && <p className="px-5 pt-3 text-xs text-muted-foreground">改过以后还没有重新念，现在听到的是改之前的。定稿后让 AI 再念一次。</p>}
+      {data.outdated && !voiceChanged && <p className="px-5 pt-3 text-xs text-muted-foreground">{data.ai ? '改过以后还没有重新念，现在听到的是改之前的。定稿后让 AI 再念一次。' : '稿子改过，现在听到的是改之前的。把改过的句子录好，就会更新。'}</p>}
 
       <ol className="mt-4 border-t border-border">
         {built.sections.map((s, i) => {

@@ -167,8 +167,8 @@ export function openVoiceover(postDir) {
   /** Read these lines again: the next take gets a new key. */
   const retake = (lines) => change('state.json', (s) => ({ ...s, takes: { ...s.takes, ...Object.fromEntries(lines.map((l) => [l.base, (s.takes?.[l.base] || 0) + 1])) } }));
 
-  /** Do the marks that need no judgement: delete, and read again. The others are for the AI. */
-  function applyMarks(sig) {
+  /** Do the marks that need no judgement: delete, and read again (not when the AI voice is off). The others are for the AI. */
+  function applyMarks(sig, reads = true) {
     const kinds = new Map(marks().map((m) => [m.key, m.kind]));
     const kindOf = (l) => kinds.get(l.key) ?? kinds.get(l.ai);
     const before = plan(built()?.sig ?? sig); // the marks are on what was heard, maybe in another voice
@@ -181,7 +181,7 @@ export function openVoiceover(postDir) {
       if (wasApproved) approve(); // the user marked these lines, so this is still their script
     }
     const after = plan(sig);
-    const again = after.filter((l, i) => !l.mine && kindOf(kept[i]) === 'redo');
+    const again = after.filter((l, i) => reads && !l.mine && kindOf(kept[i]) === 'redo');
     if (again.length && sig === built()?.sig) retake(again); // another voice reads everything again anyway
     return { deleted: gone.length, again: again.length };
   }

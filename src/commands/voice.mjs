@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { HELP, printPage, unknownMessage } from '../help.mjs';
-import { convert, engine, install, listener, needEngine, QUALITY, speak, supported, todo, useExisting, useQuality } from '../voice/engine.mjs';
+import { aiVoice, convert, engine, install, listener, needEngine, QUALITY, speak, supported, todo, useExisting, useQuality } from '../voice/engine.mjs';
 import { createVoices, PRESETS, signature, TRY } from '../voice/library.mjs';
 import { compare } from '../voice/script.mjs';
 import { MARKS, openVoiceover } from '../voice/voiceover.mjs';
@@ -28,6 +28,7 @@ export const ALLOWED = {
   check: ['account', 'json'],
 };
 
+const OFF = `用户关掉了 AI 配音。请用户在 Studio 里自己录：作品 → 创作专区 → 口播 → 录音。想让 AI 念，先问用户，再运行 ${CMD} config ai-voice on`;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const describe = (v) => (v.kind === 'clone' ? `克隆，${v.rights === 'own' ? '本人' : '已获同意'}，样本 ${v.seconds} 秒` : `自带音色 ${v.speaker}（${PRESETS[v.speaker]}）${v.style ? `，${v.style}` : ''}`);
 
@@ -97,10 +98,16 @@ function share(vo) {
 async function say(voices, post, o) {
   const vo = openVoiceover(post.dir);
   if (vo.source() === null) throw new Error(`还没有分句稿。写在 ${short(vo.at('script.txt'))}，一行念一次，写法见 ${CMD} voice say --help`);
-  if (o.voice === undefined && !o.marks && o.redo === undefined && vo.plan('').every((l) => l.mine)) {
-    vo.rebuild();
+  const { off } = aiVoice();
+  if (off || (o.voice === undefined && !o.marks && o.redo === undefined && vo.plan('').every((l) => l.mine))) {
+    if (off && (o.voice !== undefined || o.redo !== undefined)) throw new Error(OFF);
+    if (o.marks && vo.built()) console.log(`按标记：删掉 ${vo.applyMarks(vo.built().sig, false).deleted} 句。要重念的，请用户自己重录`);
+    if (!vo.rebuild()) {
+      const left = vo.missing(vo.plan(vo.built()?.sig ?? '')).map((l) => l.n);
+      throw new Error(`第 ${left.join('、')} 句还没有声音。${OFF}`);
+    }
     share(vo);
-    return console.log(`每一句都是用户自己录的，直接拼好了：${short(vo.at('full.m4a'))}`);
+    return console.log(`拼好了：${short(vo.at('full.m4a'))}`);
   }
   const voice = chooseVoice(voices, post.account, o.voice || vo.state().voice);
   const { model } = needEngine(voice.kind); // before anything changes
@@ -145,7 +152,11 @@ export async function runVoice(args) {
   const { values: o, positionals } = parseArgs({ args: rest, options, allowPositionals: true });
   const [min, max] = { setup: [0, 0], list: [0, 0], try: [1, 2] }[sub] || [1, 1];
   if (positionals.length < min || positionals.length > max) throw new Error(`参数不对，见 ${CMD} voice ${sub} --help`);
-  if (sub === 'setup') return setup(o);
+  if (sub === 'setup') {
+    await setup(o);
+    if (aiVoice().off) console.log(`\n注意：AI 配音现在关着，要用先打开：${CMD} config ai-voice on`);
+    return;
+  }
 
   const root = home();
   const voices = createVoices(root);
@@ -170,6 +181,7 @@ export async function runVoice(args) {
     return console.log(`删掉了，还能从这里找回：${short(to)}${posts.length ? `\n这些作品还在用它，要另选一个：${posts.map((p) => p.post).join('、')}` : ''}`);
   }
   if (sub === 'try') {
+    if (aiVoice().off) throw new Error(OFF);
     const v = voices.get(positionals[0]);
     const file = path.join(voices.dir, v.name, 'preview.wav');
     await speak(v, [{ file, text: positionals[1] || TRY }]);
