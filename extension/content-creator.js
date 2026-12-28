@@ -423,13 +423,21 @@
     const targetDay = String(Number(m[3]))
     const targetHour = String(Number(m[4])).padStart(2, '0')
     const targetMin = String(Number(m[5])).padStart(2, '0')
+    const expected = `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')} ${targetHour}:${targetMin}`
 
+    if ((dtInput.value || '').includes(expected)) return
+
+    const dpWrap = dtInput.closest('.d-datepicker')
+    if (dpWrap) {
+      dpWrap.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      dpWrap.click()
+    }
     dtInput.click()
     dtInput.focus()
 
     let pop = null
     const popStart = Date.now()
-    while (Date.now() - popStart < 3000) {
+    while (Date.now() - popStart < 3500) {
       pop = document.querySelector('.post-time-date-picker-popover-class')
       if (pop && pop.offsetParent !== null) break
       await new Promise((r) => setTimeout(r, 150))
@@ -458,8 +466,11 @@
       (el) => !String(el.className).includes('placeholder') && (el.innerText || '').trim() === targetDay,
     )
     if (dayCell) {
-      dayCell.click()
-      await new Promise((r) => setTimeout(r, 250))
+      // 小红书 d-datepicker 再次点击已 picked 的日期会反选并清空值，导致定时发布开关自动关闭
+      if (!dayCell.classList.contains('picked')) {
+        dayCell.click()
+        await new Promise((r) => setTimeout(r, 250))
+      }
     } else {
       warnings.push(`日历中未找到可选日期 ${targetYear}-${targetMonth}-${targetDay}（小红书定时需在允许范围内），请手动核对`)
     }
@@ -470,7 +481,8 @@
       [...timebars[0].querySelectorAll('.d-timepicker-time.d-clickable:not(.disabled)')].find(
         (el) => (el.innerText || '').replace(/[时分\s]/g, '') === targetHour,
       )
-    if (hourEl) {
+    if (hourEl && !hourEl.classList.contains('active') && !hourEl.classList.contains('picked')) {
+      hourEl.scrollIntoView?.({ block: 'nearest' })
       hourEl.click()
       await new Promise((r) => setTimeout(r, 200))
     }
@@ -480,17 +492,19 @@
       [...timebars[1].querySelectorAll('.d-timepicker-time.d-clickable:not(.disabled)')].find(
         (el) => (el.innerText || '').replace(/[时分\s]/g, '') === targetMin,
       )
-    if (minEl) {
+    if (minEl && !minEl.classList.contains('active') && !minEl.classList.contains('picked')) {
+      minEl.scrollIntoView?.({ block: 'nearest' })
       minEl.click()
       await new Promise((r) => setTimeout(r, 250))
     }
 
     document.body.click()
-    await new Promise((r) => setTimeout(r, 200))
+    await new Promise((r) => setTimeout(r, 300))
 
-    const expected = `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')} ${targetHour}:${targetMin}`
-    if (!(dtInput.value || '').includes(expected)) {
-      warnings.push(`定时发布当前显示「${dtInput.value || ''}」，与目标「${expected}」不一致，请手动核对`)
+    const freshInput = document.querySelector('.post-time-wrapper .d-datepicker-input-filter input.d-text') || dtInput
+    const actualVal = (freshInput?.value || '').trim()
+    if (!actualVal.includes(expected)) {
+      warnings.push(`定时发布当前显示「${actualVal}」，与目标「${expected}」不一致，请手动核对`)
     }
   }
 
@@ -1097,9 +1111,40 @@
         )
       }
 
+      const isXhsCoverModal = Boolean(
+        task.platform === 'xhs' || modal.classList.contains('main-cover-editor-modal') || modal.querySelector('.upload-slot'),
+      )
+
+      const ensureXhsUploadedCoverActive = async () => {
+        const thumb = modal.querySelector('.uploaded-thumbnail')
+        if (!thumb) return false
+        if (thumb.querySelector('.uploaded-thumbnail-inactive-mask')) {
+          thumb.click()
+          const activeStart = Date.now()
+          while (Date.now() - activeStart < 3000) {
+            if (!modal.querySelector('.uploaded-thumbnail-inactive-mask')) break
+            await new Promise((r) => setTimeout(r, 150))
+          }
+        }
+        return !modal.querySelector('.uploaded-thumbnail-inactive-mask')
+      }
+
       if (!isDualModal && !isDouyinDualModal) {
-        // If modal doesn't already expose an image file input, switch to 「上传封面 / 本地上传」 tab (e.g. Douyin)
+        // If XHS modal already has a previous uploaded thumbnail, clear it first so .upload-btn input[type="file"] appears
         let coverInput = findCoverInputInModal()
+        if (!coverInput && isXhsCoverModal) {
+          const clearBtn = modal.querySelector('.uploaded-thumbnail-clear')
+          if (clearBtn) {
+            clearBtn.click()
+            const clearStart = Date.now()
+            while (Date.now() - clearStart < 3000) {
+              coverInput = findCoverInputInModal()
+              if (coverInput) break
+              await new Promise((r) => setTimeout(r, 150))
+            }
+          }
+        }
+        // If modal doesn't already expose an image file input, switch to 「上传封面 / 本地上传」 tab (e.g. Douyin)
         if (!coverInput) {
           for (const tabTxt of selectors.coverUploadTabTexts || ['上传封面', '本地上传']) {
             const tab = findClickableByExactText(tabTxt, modal)
@@ -1128,8 +1173,31 @@
         coverInput.dispatchEvent(new Event('input', { bubbles: true }))
         coverInput.dispatchEvent(new Event('change', { bubbles: true }))
 
-        // Wait for image upload & crop preview to settle
-        await new Promise((r) => setTimeout(r, 1800))
+        if (isXhsCoverModal) {
+          // 小红书上传封面需等 .uploaded-thumbnail 渲染完成，并确认未被视频抽帧抢走选中态（无 .uploaded-thumbnail-inactive-mask）
+          const uploadStart = Date.now()
+          let thumbReady = false
+          while (Date.now() - uploadStart < 15000) {
+            if (cancelled) return
+            const img = modal.querySelector('.uploaded-thumbnail img.uploaded-thumbnail-img')
+            if (img && img.getAttribute('src')) {
+              thumbReady = true
+              break
+            }
+            await new Promise((r) => setTimeout(r, 250))
+          }
+          if (!thumbReady) {
+            warnings.push('封面上传超时，请在封面弹窗中手动确认封面')
+            return
+          }
+          await ensureXhsUploadedCoverActive()
+          // 稍等片刻再二次核对，防止视频首帧加载完成时把焦点切回视频帧
+          await new Promise((r) => setTimeout(r, 600))
+          await ensureXhsUploadedCoverActive()
+        } else {
+          // Wait for image upload & crop preview to settle
+          await new Promise((r) => setTimeout(r, 1800))
+        }
       }
 
       // Click enabled confirm button inside modal
@@ -1138,6 +1206,9 @@
       const confirmStart = Date.now()
       while (Date.now() - confirmStart < 8000) {
         if (cancelled) return
+        if (isXhsCoverModal && modal.querySelector('.uploaded-thumbnail-inactive-mask')) {
+          await ensureXhsUploadedCoverActive()
+        }
         for (const okTxt of confirmTexts) {
           const btn = [...modal.querySelectorAll('button, [role="button"], .d-button, .button.submit, .button')].find(
             (b) =>
