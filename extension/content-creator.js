@@ -1658,6 +1658,10 @@
         })
 
         const inputSelectors = task.mode === 'image' ? selectors.imageFileInput : selectors.videoFileInput
+        if (platform === 'bilibili' && task.mode === 'video') {
+          // B站投稿页是 micro-app，等 buploader SDK 初始化完成再注入，避免早期 change 事件被吞掉停在空上传页
+          await waitForSelector(['input[type="file"][name="buploader"][accept*=".mp4"]'], 8000)
+        }
         const fileInput = await waitForSelector(inputSelectors, 12000)
         if (!fileInput) {
           if (platform === 'wechat') {
@@ -1666,13 +1670,33 @@
             throw new Error(`未找到${platformName}官方文件上传框（<input type="file">），请确认当前位于发布页，或在插件弹窗中更新选择器配置。`)
           }
         } else {
-          const dt = new DataTransfer()
-          for (const f of stagedFiles) {
-            dt.items.add(f)
+          const injectIntoInput = (targetInput) => {
+            const dt = new DataTransfer()
+            for (const f of stagedFiles) {
+              dt.items.add(f)
+            }
+            targetInput.files = dt.files
+            targetInput.dispatchEvent(new Event('input', { bubbles: true }))
+            targetInput.dispatchEvent(new Event('change', { bubbles: true }))
           }
-          fileInput.files = dt.files
-          fileInput.dispatchEvent(new Event('input', { bubbles: true }))
-          fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+
+          injectIntoInput(fileInput)
+
+          // B站若首次注入被 micro-app 吞掉（未进入稿件编辑页），自动重试 .bcc-upload-wrapper 与 buploader
+          if (platform === 'bilibili' && task.mode === 'video') {
+            for (let retry = 0; retry < 2; retry += 1) {
+              if (cancelled) return
+              const editorReady = await waitForSelector(selectors.titleInput, 3500)
+              if (editorReady) break
+              const fallbackInput =
+                (retry === 0
+                  ? document.querySelector('input[type="file"][name="buploader"][accept*=".mp4"]')
+                  : queryFirst(inputSelectors)) || fileInput
+              if (fallbackInput && document.contains(fallbackInput)) {
+                injectIntoInput(fallbackInput)
+              }
+            }
+          }
         }
       }
 
