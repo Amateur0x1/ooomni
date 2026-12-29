@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { COMMAND, HOME } from '@/lib/workspace'
+import { COMMAND } from '@/lib/workspace'
 import { XhsPublishDialog } from '@/components/XhsPublishDialog'
 import { NewAccount } from '@/components/NewAccount'
 import { ExtensionPage } from '@/components/ExtensionPage'
@@ -416,6 +416,28 @@ export default function App() {
     )
   }
 
+  const handleDraftSaved = (projectId: string, postId: string, nextDraft: string, meta?: { title?: string; summary?: string }) => {
+    setProjects((prev) =>
+      prev.map((proj) =>
+        proj.id !== projectId
+          ? proj
+          : {
+              ...proj,
+              posts: proj.posts.map((p) =>
+                p.id !== postId
+                  ? p
+                  : {
+                      ...p,
+                      draft: nextDraft,
+                      ...(meta?.title ? { title: meta.title } : {}),
+                      ...(typeof meta?.summary === 'string' ? { summary: meta.summary } : {}),
+                    },
+              ),
+            },
+      ),
+    )
+  }
+
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [editDraft, setEditDraft] = useState({ title: '', tags: '', use: '', mood: '', note: '', account: '' })
 
@@ -792,13 +814,8 @@ export default function App() {
 
           return (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight">参考</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {account ? `${account.name}想学的封面、海报和视频。` : '想学的封面、海报和视频。'}在想学的帖子上打开插件侧边栏，点「抓下来」就会放进来。
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className="text-2xl font-bold tracking-tight">参考</h1>
 
                 {/* Category switcher */}
                 <div className="inline-flex flex-wrap items-center rounded-xl border border-border bg-muted/60 p-1">
@@ -897,7 +914,7 @@ export default function App() {
               {/* Reference Visual Gallery */}
               {filtered.length === 0 ? (
                 <Card className="p-12 text-center text-sm text-muted-foreground">
-                  {accountRefs.length ? '没有符合条件的参考。' : '这个号还没有参考。看到想学的帖子，打开插件侧边栏，选这个号，点「抓下来」就行。'}
+                  {accountRefs.length ? '没有符合条件的参考' : '暂无参考'}
                 </Card>
               ) : (
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -939,13 +956,8 @@ export default function App() {
 
           return (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight">{assetOwner ? `${ownerName}的素材` : '公共素材'}</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {assetOwner ? '只给这个账号用的，比如 logo、形象、专属片头。' : '所有账号都能用的音效、音乐、图片、视频。'}
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className="text-2xl font-bold tracking-tight">{assetOwner ? `${ownerName}的素材` : '公共素材'}</h1>
 
                 <div className="inline-flex flex-wrap items-center rounded-xl border border-border bg-muted/60 p-1">
                   {ASSET_TABS.map(({ id, label, Icon }) => (
@@ -1009,13 +1021,7 @@ export default function App() {
               {/* Asset Grid */}
               {filtered.length === 0 ? (
                 <Card className="p-12 text-center text-sm text-muted-foreground">
-                  {catItems.length > 0
-                    ? '没有符合筛选条件的素材。'
-                    : assetOwner
-                      ? `这里还没有${ownerName}自己的素材。放进 ${HOME}/media/${assetOwner}/assets/，或者在公共素材里点铅笔，把「归属」改成${ownerName}。`
-                    : assetTab === 'image' || assetTab === 'video'
-                      ? `还没有${assetTab === 'image' ? '图片' : '视频'}。放进 ${HOME}/${assetTab}s/，再点左下角「刷新内容」。`
-                      : '这里还没有素材。'}
+                  {catItems.length > 0 ? '没有符合筛选条件的素材' : '暂无素材'}
                   {catItems.length === 0 && !assetOwner && (assetTab === 'sfx' || assetTab === 'bgm') && <StarterButton onDone={() => void loadData()} />}
                 </Card>
               ) : (
@@ -1190,13 +1196,8 @@ export default function App() {
           )
         })() : !activeProject ? (
           <div className="space-y-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight">全部账号</h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {projects.length || loading ? '选一个账号，看它的作品和排期。' : '先建一个账号。一个账号就是一个身份，它的小红书、抖音、B 站等建好后再绑定。'}
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h1 className="text-2xl font-bold tracking-tight">全部账号</h1>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -1355,6 +1356,7 @@ export default function App() {
                       onOpenImage={setLightbox}
                       account={activeProject}
                       onConfig={(nextCfg) => handlePublishConfigSaved(activeProject.id, activePost.id, nextCfg)}
+                      onDraftSaved={(nextDraft, meta) => handleDraftSaved(activeProject.id, activePost.id, nextDraft, meta)}
                     />
                   ) : null}
                   {/* 切到创作专区时只是藏起来，没保存的修改还在 */}

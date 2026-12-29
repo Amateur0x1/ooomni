@@ -222,3 +222,37 @@ main .bg-card.cursor-pointer:active {
   max-height: 480px;
   border-radius: 0.5rem;
 }
+/* Tiptap Placeholder 与 TaskList 样式 */
+.rich.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.rich ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+.rich ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.rich ul[data-type='taskList'] li::before {
+  display: none;
+}
+.rich ul[data-type='taskList'] li > label {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  user-select: none;
+}
+.rich ul[data-type='taskList'] li > label input[type='checkbox'] {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.rich ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}

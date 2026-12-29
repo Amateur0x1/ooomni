@@ -20,6 +20,7 @@ import { createPosts } from './newpost.mjs'
 import { createPostMatcher } from './match.mjs'
 import { countWorkFiles, createWorkFiles } from './workfiles.mjs'
 import { createCover } from './cover.mjs'
+import { createPostAssets } from './postassets.mjs'
 import { createVoice } from './voice.mjs'
 import { checkOwner, ownerOf, ownerRecord } from './owner.mjs'
 
@@ -749,6 +750,7 @@ const cover = createCover({
   },
   saveConfig: savePostPublishConfig,
 })
+const postAssets = createPostAssets({ mediaRoot: OMNI_MEDIA_ROOT })
 const voice = createVoice({ root: OMNI_ROOT, mediaRoot: OMNI_MEDIA_ROOT })
 
 const forecasts = createForecasts(OMNI_MEDIA_ROOT, analytics.read)
@@ -862,6 +864,52 @@ const server = http.createServer((req, res) => {
     return
   }
 
+  if (req.method === 'POST' && pathname === '/api/draft') {
+    let body = ''
+    req.on('data', (c) => { body += c })
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}')
+        const { projectId, postId, content } = payload
+        if (
+          !projectId ||
+          !postId ||
+          String(projectId).includes('..') ||
+          String(projectId).includes('/') ||
+          String(postId).includes('..') ||
+          String(postId).includes('/') ||
+          typeof content !== 'string'
+        ) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: '无效的草稿参数' }))
+          return
+        }
+        const postDir = path.resolve(OMNI_MEDIA_ROOT, String(projectId), 'posts', String(postId))
+        if (!postDir.startsWith(OMNI_MEDIA_ROOT + path.sep) || !fs.existsSync(postDir)) {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: '作品目录不存在' }))
+          return
+        }
+        const rawDraft = path.join(postDir, 'raw', 'draft.md')
+        const rootDraft = path.join(postDir, 'draft.md')
+        const targetPath = fs.existsSync(rawDraft)
+          ? rawDraft
+          : fs.existsSync(rootDraft)
+            ? rootDraft
+            : rawDraft
+        fs.mkdirSync(path.dirname(targetPath), { recursive: true })
+        fs.writeFileSync(targetPath, content, 'utf8')
+        const meta = extractDraftMeta(content, String(postId))
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+        res.end(JSON.stringify({ ok: true, draft: content, ...meta }))
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' })
+        res.end(JSON.stringify({ error: String(err?.message || err) }))
+      }
+    })
+    return
+  }
+
   if (req.method === 'POST' && pathname === '/api/schedule') {
     // body: { projectId, item } to add or change one, { projectId, remove: id } to delete one
     let body = ''
@@ -885,6 +933,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (cover.handle(req, res, pathname, urlObj.searchParams)) return
+  if (postAssets.handle(req, res, pathname, urlObj.searchParams)) return
   if (voice.handle(req, res, pathname, urlObj.searchParams, serveFile)) return
 
   if (req.method === 'GET' && pathname === '/api/files') {

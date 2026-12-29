@@ -2,8 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Check, ChevronRight, Copy, Download, FileCode2, FileText, Folder, Loader2, Play, X } from 'lucide-react'
 import { HOME } from '@/lib/workspace'
 import { FolderPath } from '@/components/FolderPath'
+import { DraftEditor } from '@/components/DraftEditor'
 import { Markdown } from '@/components/Markdown'
 import { CoverPanel } from '@/components/CoverPanel'
+import { PostAssetsPanel } from '@/components/PostAssetsPanel'
 import { VoicePanel } from '@/components/VoicePanel'
 import { PlatformLogo } from '@/components/PlatformLogo'
 import { Button } from '@/components/ui/button'
@@ -36,11 +38,11 @@ interface WorkDir {
 
 // 常见的英文文件夹名，旁边配上中文说明
 const FOLDER_LABEL: Record<string, string> = {
-  cover: '封面', covers: '封面', film: '影片制作', sound: '声音', voiceover: '口播', sections: '分段', lines: '单句', audio: '声音', music: '音乐', preview: '预览图', look: '效果图',
+  assets: '素材', cover: '封面', covers: '封面', film: '影片制作', sound: '声音', voiceover: '口播', sections: '分段', lines: '单句', audio: '声音', music: '音乐', preview: '预览图', look: '效果图',
   hook: '开头', opening: '开头', en: '英文版', frames: '逐帧画面', scripts: '脚本', recordings: '录屏', recording: '录屏', shots: '镜头',
   images: '图片', photos: '照片', stickers: '贴纸', fonts: '字体', render: '渲染', renders: '渲染', out: '导出', output: '导出', studio: '网页版',
 }
-const PART: Record<WorkTab, string> = { cover: '标题和封面', voice: '口播', draft: '稿子', files: '文件' }
+const PART: Record<WorkTab, string> = { cover: '标题和封面', voice: '口播', draft: '稿子', assets: '素材', files: '文件' }
 const PAGE = 48
 const MAX_TEXT = 400 * 1024
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -149,6 +151,7 @@ export function WorkPanel({
   onOpenImage,
   account,
   onConfig,
+  onDraftSaved,
 }: {
   projectId: string
   postId: string
@@ -161,6 +164,7 @@ export function WorkPanel({
   onOpenImage: (url: string) => void
   account: { name: string; iconUrl: string | null }
   onConfig: (config: PostPublishConfig) => void
+  onDraftSaved?: (draft: string, meta?: { title?: string; summary?: string }) => void
 }) {
   const [data, setData] = useState<WorkDir | null>(null)
   const [error, setError] = useState('')
@@ -195,7 +199,7 @@ export function WorkPanel({
     ) : null
   }
   const of = (...kinds: WorkFile['kind'][]) => (data?.files || []).filter((f) => kinds.includes(f.kind))
-  const tabs = WORK_TABS.filter((t) => t !== 'draft' || draft)
+  const tabs = WORK_TABS
   const shown = tabs.includes(part) ? part : 'cover'
   const isDraft = (f: WorkFile) => !dir && Boolean(draft) && /^(raw\/)?draft\.md$/.test(f.path)
   const images = of('image')
@@ -249,11 +253,12 @@ export function WorkPanel({
       <div role="tabpanel" id="work-voice" aria-labelledby="work-tab-voice" hidden={shown !== 'voice'}>
         <VoicePanel projectId={projectId} postId={postId} active={shown === 'voice'} />
       </div>
-      {shown === 'draft' && (
-        <Card role="tabpanel" id="work-draft" aria-labelledby="work-tab-draft" className="px-6 py-5">
-          <Markdown source={draft} breaks />
-        </Card>
-      )}
+      <div role="tabpanel" id="work-draft" aria-labelledby="work-tab-draft" hidden={shown !== 'draft'}>
+        <DraftEditor projectId={projectId} postId={postId} value={draft} onSaved={onDraftSaved} />
+      </div>
+      <div role="tabpanel" id="work-assets" aria-labelledby="work-tab-assets" hidden={shown !== 'assets'}>
+        <PostAssetsPanel key={`${projectId}/${postId}`} projectId={projectId} postId={postId} active={shown === 'assets'} onOpenImage={onOpenImage} />
+      </div>
 
       {shown === 'files' && (
         <div role="tabpanel" id="work-files" aria-labelledby="work-tab-files" className="space-y-7">
@@ -274,7 +279,6 @@ export function WorkPanel({
                 )
               })}
             </nav>
-            {!dir && <p className="mt-1 text-xs text-muted-foreground">做这条作品用到的成片、素材和工程文件。</p>}
             <FolderPath path={`${HOME}/media/${projectId}/posts/${postId}/${dir ? `${dir}/` : ''}`} />
           </div>
 
@@ -380,14 +384,13 @@ export function WorkPanel({
                 <details>
                   <summary className={cn('cursor-pointer rounded text-sm font-semibold', FOCUS)}>
                     工程文件 <span className="font-normal tabular-nums text-muted-foreground">{rest.length}</span>
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">脚本和中间产物，平时不用看</span>
                   </summary>
                   <ul className="mt-3 grid gap-2 md:grid-cols-2">{rest.slice(0, 200).map(row)}</ul>
                 </details>
               )}
 
               {data.folders.length + data.files.length === 0 && !(!dir && draft) && (
-                <Card className="p-10 text-center text-sm text-muted-foreground">{dir ? '这个文件夹是空的。' : '这里还没有东西。稿子、素材和成片放进作品的 raw 文件夹，就会出现在这里。'}</Card>
+                <Card className="p-10 text-center text-sm text-muted-foreground">{dir ? '空文件夹' : '暂无文件'}</Card>
               )}
             </div>
           )}

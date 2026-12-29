@@ -6,7 +6,7 @@ import type { PublishPlatform } from '@/lib/xhsExtensionBridge'
 // 作品页的页签就是平台（对应同名文件夹），外加创作专区（raw）
 export type PostTab = PublishPlatform | 'raw'
 // 创作专区里的二级页签，按做的顺序排
-export const WORK_TABS = ['cover', 'voice', 'draft', 'files'] as const
+export const WORK_TABS = ['cover', 'voice', 'draft', 'assets', 'files'] as const
 export type WorkTab = (typeof WORK_TABS)[number]
 export type AssetTab = 'all' | 'sfx' | 'bgm' | 'image' | 'video'
 
