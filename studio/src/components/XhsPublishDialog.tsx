@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Film,
+  FolderPlus,
   Hash,
   Image as ImageIcon,
   Loader2,
@@ -12,7 +13,6 @@ import {
   RefreshCw,
   Save,
   Send,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -202,6 +202,9 @@ export function XhsPublishDialog({
   const [allowCopy, setAllowCopy] = useState(true)
   const [aiGenerated, setAiGenerated] = useState(false)
   const [allowSave, setAllowSave] = useState(true)
+  const [collection, setCollection] = useState('')
+  const [collectionDesc, setCollectionDesc] = useState('')
+  const [autoCreateCollection, setAutoCreateCollection] = useState(true)
 
   const [extInstalled, setExtInstalled] = useState<boolean | null>(null)
   const [extVersion, setExtVersion] = useState<string>('')
@@ -254,6 +257,9 @@ export function XhsPublishDialog({
     setAllowCopy(effective.allowCopy !== false)
     setAiGenerated(Boolean(effective.aiGenerated))
     setAllowSave(effective.allowSave !== false)
+    setCollection(effective.collection || '')
+    setCollectionDesc(effective.collectionDesc || '')
+    setAutoCreateCollection(effective.autoCreateCollection !== false)
 
     // 指定的视频不在时留空，不悄悄换成别的版本
     const preferredVideo =
@@ -331,10 +337,24 @@ export function XhsPublishDialog({
       scheduleTime,
       visibility,
       ...(platform === 'xhs'
-        ? { originalClaim, allowCopy, aiGenerated }
+        ? {
+            originalClaim,
+            allowCopy,
+            aiGenerated,
+            collection: collection.trim(),
+            collectionDesc: collectionDesc.trim(),
+            autoCreateCollection,
+          }
         : platform === 'wechat'
           ? { bodyHtml, digest: digest.trim(), author: author.trim() }
-          : { allowSave }),
+          : platform === 'douyin'
+            ? {
+                allowSave,
+                collection: collection.trim(),
+                collectionDesc: collectionDesc.trim(),
+                autoCreateCollection,
+              }
+            : { allowSave }),
     }
     return base
   }
@@ -384,10 +404,32 @@ export function XhsPublishDialog({
       visibility,
       ...(scheduleEnabled && scheduleTime ? { scheduleTime } : {}),
       ...(platform === 'xhs'
-        ? { originalClaim, allowCopy, aiGenerated }
+        ? {
+            originalClaim,
+            allowCopy,
+            aiGenerated,
+            ...(collection.trim()
+              ? {
+                  collection: collection.trim(),
+                  collectionDesc: collectionDesc.trim(),
+                  autoCreateCollection,
+                }
+              : {}),
+          }
         : platform === 'wechat'
           ? { digest: digest.trim(), author: author.trim() }
-          : { allowSave }),
+          : platform === 'douyin'
+            ? {
+                allowSave,
+                ...(collection.trim()
+                  ? {
+                      collection: collection.trim(),
+                      collectionDesc: collectionDesc.trim(),
+                      autoCreateCollection,
+                    }
+                  : {}),
+              }
+            : { allowSave }),
     }
 
     setSubmitting(true)
@@ -495,7 +537,7 @@ export function XhsPublishDialog({
             <div>
               <h3 className="text-sm font-semibold">发布到{pInfo.name}创作者中心</h3>
               <p className="text-[11px] text-muted-foreground">
-                {projectName} · {post.id} · 自动读写 publish.json · OPFS 流式落盘
+                {projectName} · {post.id}
               </p>
             </div>
           </div>
@@ -798,7 +840,7 @@ export function XhsPublishDialog({
           <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
             <div className="flex items-center gap-1.5 font-medium text-foreground">
               <CalendarClock className="h-3.5 w-3.5 text-primary" />
-              定时发布与发布元信息（会同步保存到 publish.json）
+              定时发布与发布元信息
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -892,6 +934,44 @@ export function XhsPublishDialog({
                 </label>
               )}
             </div>
+
+            {(platform === 'xhs' || platform === 'douyin') && (
+              <div className="space-y-2 border-t border-border/60 pt-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                    <FolderPlus className="h-3.5 w-3.5 text-primary" />
+                    加入合集（选填 · 上限 20 字）
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={autoCreateCollection}
+                      onChange={(e) => setAutoCreateCollection(e.target.checked)}
+                      className={cn('h-3.5 w-3.5', platform === 'xhs' ? 'accent-[#ff2442]' : 'accent-[#fe2c55]')}
+                    />
+                    <span>没有该合集时自动创建</span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  maxLength={20}
+                  value={collection}
+                  onChange={(e) => setCollection(e.target.value)}
+                  placeholder={`输入${pInfo.name}合集名（留空则不加入合集）`}
+                  className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                />
+                {Boolean(collection.trim()) && autoCreateCollection && (
+                  <input
+                    type="text"
+                    maxLength={platform === 'xhs' ? 50 : 200}
+                    value={collectionDesc}
+                    onChange={(e) => setCollectionDesc(e.target.value)}
+                    placeholder={`合集简介（选填，仅在自动新建合集时使用 · 上限 ${platform === 'xhs' ? 50 : 200} 字）`}
+                    className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                  />
+                )}
+              </div>
+            )}
           </div>
 
           {/* Live task progress */}
@@ -956,14 +1036,6 @@ export function XhsPublishDialog({
               {submitError}
             </div>
           )}
-
-          {/* Safety notice */}
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2.5 text-[11px] text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-            <span>
-              安全模式：仅将本地素材流式写入官方域下 OPFS 并填入标题、正文、#标签与定时/权限元信息，绝不采集 Cookie/密码，也不自动点击最终发布。
-            </span>
-          </div>
         </div>
 
         {/* Footer */}

@@ -545,6 +545,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false
   }
 
+  if (message?.type === 'CREATE_DOUYIN_COLLECTION') {
+    const fromActivePublishTab =
+      currentTask?.platform === 'douyin' &&
+      currentTask?.targetTabId != null &&
+      sender?.tab?.id === currentTask.targetTabId
+    if (!isStudioSender(sender) && !fromActivePublishTab) {
+      sendResponse({ ok: false, error: '只能从 Ooomni 或当前抖音发布任务发起创建合集' })
+      return false
+    }
+    const payload = message.payload || {}
+    const name = String(payload.name || '').trim().slice(0, 20)
+    if (!name) {
+      sendResponse({ ok: false, error: '合集名称不能为空' })
+      return false
+    }
+    const coverFile = payload.coverFile || null
+    if (coverFile && !isAllowedMediaUrl(coverFile.url)) {
+      sendResponse({ ok: false, error: `非法合集封面地址：${coverFile.url}` })
+      return false
+    }
+    createDouyinCollectionInTempTab({
+      name,
+      desc: String(payload.desc || '').trim().slice(0, 200),
+      coverFile,
+    })
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }))
+    return true
+  }
+
   if (message?.type === 'GET_ANALYTICS_STATUS') {
     chrome.storage.local.get(ANALYTICS_STORAGE_KEY).then((stored) => {
       sendResponse({
@@ -774,6 +804,52 @@ async function scrapePlatformInTempTab(platform, url, mode, limit) {
       await chrome.tabs.update(tab.id, { active: true }).catch(() => {})
     }
     return resp || { ok: false, code: 'empty_response', error: `${cfg.name}未返回数据` }
+  } finally {
+    if (!keepTabOpen && tab?.id != null) {
+      chrome.tabs.remove(tab.id).catch(() => {})
+    }
+  }
+}
+
+async function createDouyinCollectionInTempTab({ name, desc, coverFile }) {
+  const cfg = getPlatformConfig('douyin')
+  const selectors = await getPlatformSelectors('douyin')
+  const targetUrl = cfg.collectionCreateUrl || 'https://creator.douyin.com/creator-micro/content/collection/create'
+  let tab = null
+  let keepTabOpen = false
+
+  try {
+    if (coverFile?.url) {
+      try {
+        await fetch(`${STUDIO_API_BASE}/api/publish-grant`, {
+          method: 'POST',
+          body: JSON.stringify({ origin: 'https://creator.douyin.com', urls: [coverFile.url] }),
+        })
+      } catch {
+        // fallback to canvas or background fetch
+      }
+    }
+
+    tab = await chrome.tabs.create({ url: targetUrl, active: false })
+    await waitForTabComplete(tab.id, 30000)
+    await new Promise((r) => setTimeout(r, 1200))
+
+    const resp = await sendToTabWithRetry(
+      tab.id,
+      {
+        type: 'CREATOR_CREATE_DOUYIN_COLLECTION',
+        payload: { name, desc, coverFile },
+        selectors,
+      },
+      16,
+      500,
+    )
+
+    if (resp?.code === 'login_required' || resp?.code === 'captcha_required') {
+      keepTabOpen = true
+      await chrome.tabs.update(tab.id, { active: true }).catch(() => {})
+    }
+    return resp || { ok: false, error: '抖音创建合集页未返回结果' }
   } finally {
     if (!keepTabOpen && tab?.id != null) {
       chrome.tabs.remove(tab.id).catch(() => {})

@@ -66,3 +66,29 @@ test('装好时，已经开着的 Studio 页面不用刷新就能连上', async 
   await installed()
   assert.deepEqual(injected, [{ target: { tabId: 3 }, files: ['content-studio.js'] }])
 })
+
+test('创建抖音合集：非授权来源与非法封面地址被拦截，合法请求能打开新建合集页', async () => {
+  assert.equal(
+    (await send({ type: 'CREATE_DOUYIN_COLLECTION', payload: { name: '测试合集' } }, { url: 'https://evil.example', tab: { id: 99 } })).ok,
+    false,
+  )
+  assert.equal(
+    (await send(
+      { type: 'CREATE_DOUYIN_COLLECTION', payload: { name: '测试合集', coverFile: { url: 'https://evil.example/a.jpg' } } },
+      { url: 'http://127.0.0.1:24900/projects', tab: { id: 1 } },
+    )).ok,
+    false,
+  )
+  const createdUrls: string[] = []
+  ;(globalThis as any).chrome.tabs.create = async (opts: any) => {
+    createdUrls.push(opts.url)
+    return { id: 9, status: 'complete', url: opts.url }
+  }
+  const res = await send(
+    { type: 'CREATE_DOUYIN_COLLECTION', payload: { name: '独立开发日记', desc: '记录日常', coverFile: { url: `${url}.jpg`, name: 'c.jpg' } } },
+    { url: 'http://127.0.0.1:24900/projects', tab: { id: 1 } },
+  )
+  assert.equal(res.ok, true)
+  assert.ok(createdUrls.some((u) => u.includes('/creator-micro/content/collection/create')), JSON.stringify(createdUrls))
+  assert.ok(log.includes('CREATOR_CREATE_DOUYIN_COLLECTION'), JSON.stringify(log))
+})

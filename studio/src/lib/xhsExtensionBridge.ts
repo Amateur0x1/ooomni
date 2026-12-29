@@ -11,6 +11,9 @@ export interface PublishMeta {
   allowCopy?: boolean // xhs
   aiGenerated?: boolean // xhs: 笔记含AI合成内容
   allowSave?: boolean // douyin
+  collection?: string // 合集名称（xhs / douyin）
+  collectionDesc?: string // 新建合集简介
+  autoCreateCollection?: boolean // 找不到合集时是否自动创建（默认 true）
   digest?: string // wechat
   author?: string // wechat
 }

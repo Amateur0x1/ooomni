@@ -22,6 +22,8 @@ export const PLATFORM_CONFIGS = {
     publishUrlMatch: '/creator-micro/content/upload',
     manageUrl: 'https://creator.douyin.com/creator-micro/content/manage',
     manageUrlMatch: '/creator-micro/content/manage',
+    collectionManageUrl: 'https://creator.douyin.com/creator-micro/content/manage?tab=collections',
+    collectionCreateUrl: 'https://creator.douyin.com/creator-micro/content/collection/create',
     maxTitleLength: 30,
     maxImages: 35,
     accentColor: '#fe2c55',
@@ -179,6 +181,24 @@ export const DEFAULT_PLATFORM_SELECTORS = {
     ],
     declarationDropdown: '.declaration-drop-down',
     aiGeneratedLabel: '笔记含AI合成内容',
+    // 合集（Chrome DevTools 实测：未选时是 .collection-plugin-button，已选后变为 .collection-plugin-choose）
+    collectionTrigger: ['.collection-plugin-button', '.collection-plugin-choose'],
+    collectionPopover: '.collection-plugin-popover-content',
+    collectionItem: '.collection-plugin-popover-content .item',
+    collectionCreateTrigger: '.collection-plugin-popover-content .popover-footer',
+    collectionCreateModal: '.create-collection-form',
+    collectionNameInput: [
+      '.create-collection-input input.d-text',
+      '.create-collection-form input[type="text"]',
+    ],
+    collectionDescInput: [
+      '.create-collection-textarea textarea.d-text',
+      '.create-collection-form textarea',
+    ],
+    collectionCreateConfirm: [
+      '.d-modal-content button.create-btn',
+    ],
+    collectionCreateConfirmText: '创建并加入',
     loginUrlPatterns: ['/login', '/passport'],
     loginFormSelectors: [
       'input[placeholder*="手机号"]',
@@ -283,6 +303,26 @@ export const DEFAULT_PLATFORM_SELECTORS = {
       allow: '允许',
       disallow: '不允许',
     },
+    // 合集（Chrome DevTools 实测：发布页下拉选合集 + /content/collection/create 新建合集）
+    collectionWrap: ['[class*="mix-sel-wrap-"]'],
+    collectionDropdown: '.mix-dropdown',
+    collectionOption: '.mix-dropdown .semi-select-option',
+    collectionCreateTitleInput: [
+      'input[placeholder="请输入合集的标题"]',
+      'input[placeholder*="合集的标题"]',
+    ],
+    collectionCreateDescInput: [
+      'textarea[placeholder="请输入合集的简介"]',
+      'textarea[placeholder*="合集的简介"]',
+    ],
+    collectionCreateCoverInput: [
+      'input[type="file"][class*="upload-btn-input-"]',
+      'input[type="file"][accept*="image"]',
+    ],
+    collectionCreateCropModal: '.semi-modal',
+    collectionCreateCropSaveText: '保存',
+    collectionCreateSubmit: ['button[class*="btn-create-"]'],
+    collectionCreateSubmitText: '创建',
     loginUrlPatterns: ['/login', '/passport', 'sso.douyin.com'],
     loginFormSelectors: [
       '.login-btn',

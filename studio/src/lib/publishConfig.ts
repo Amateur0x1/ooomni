@@ -15,6 +15,9 @@ export interface PlatformPublishConfig {
   allowCopy?: boolean // xhs
   aiGenerated?: boolean // xhs: 笔记含AI合成内容
   allowSave?: boolean // douyin
+  collection?: string // 合集名称（xhs / douyin，上限 20 字）
+  collectionDesc?: string // 新建合集时的简介（xhs 上限 50 字，douyin 上限 200 字）
+  autoCreateCollection?: boolean // 平台不存在该合集时自动创建（默认 true）
   bodyHtml?: string // wechat rich HTML
   digest?: string // wechat summary
   author?: string // wechat author
@@ -106,11 +109,11 @@ export function defaultPlatformConfig(platform: PublishPlatform, fallbackTitle =
     scheduleTime: '',
     visibility: 'public',
     ...(platform === 'xhs'
-      ? { originalClaim: false, allowCopy: true, aiGenerated: false }
+      ? { originalClaim: false, allowCopy: true, aiGenerated: false, collection: '', collectionDesc: '', autoCreateCollection: true }
       : platform === 'wechat'
         ? { bodyHtml: '', digest: '', author: '' }
         : platform === 'douyin'
-          ? { coverUrlLandscape: '', allowSave: true }
+          ? { coverUrlLandscape: '', allowSave: true, collection: '', collectionDesc: '', autoCreateCollection: true }
           : platform === 'bilibili'
             ? { coverUrlLandscape: '' }
             : {}),

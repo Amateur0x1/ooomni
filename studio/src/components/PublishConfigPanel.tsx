@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   Film,
+  FolderPlus,
   Hash,
   Image as ImageIcon,
   Plus,
@@ -58,13 +59,13 @@ interface PublishConfigPanelProps {
 }
 
 const COVER_LABELS: Record<PublishPlatform, { label: string; landscape: boolean }> = {
-  xhs: { label: '小红书封面选择（3:4 · 实时联动右侧预览）', landscape: false },
-  douyin: { label: '抖音竖版封面（3:4 · 个人主页/竖屏流）', landscape: false },
-  wechat: { label: '公众号封面选择（2.35:1 横版 · 列表/转发卡片）', landscape: true },
-  bilibili: { label: 'B站封面选择（16:9 横版 · 实时联动右侧预览）', landscape: true },
-  youtube: { label: 'YouTube 缩略图封面（16:9 横版 · 实时联动右侧预览）', landscape: true },
-  instagram: { label: 'Instagram 封面选择（9:16 · 主页显示中间 3:4）', landscape: false },
-  x: { label: 'X 配图 / 封面选择（16:9 横版 · 实时联动右侧预览）', landscape: true },
+  xhs: { label: '小红书封面（3:4）', landscape: false },
+  douyin: { label: '抖音竖版封面（3:4）', landscape: false },
+  wechat: { label: '公众号封面（2.35:1）', landscape: true },
+  bilibili: { label: 'B站封面（16:9）', landscape: true },
+  youtube: { label: 'YouTube 封面（16:9）', landscape: true },
+  instagram: { label: 'Instagram 封面（9:16）', landscape: false },
+  x: { label: 'X 封面（16:9）', landscape: true },
 }
 
 export const PLATFORM_LIMITS = {
@@ -181,6 +182,9 @@ export function PublishConfigPanel({
       scheduleEnabled: src.scheduleEnabled,
       scheduleTime: src.scheduleTime,
       visibility: src.visibility,
+      collection: src.collection || '',
+      collectionDesc: src.collectionDesc || '',
+      autoCreateCollection: src.autoCreateCollection !== false,
     })
   }
 
@@ -324,7 +328,7 @@ export function PublishConfigPanel({
               {/* Body */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-foreground">正文内容（不含底部 #标签）</label>
+                  <label className="text-xs font-medium text-foreground">正文内容</label>
                   <span className="font-mono text-[11px] text-muted-foreground">{current.body.length} 字</span>
                 </div>
                 <textarea
@@ -343,12 +347,11 @@ export function PublishConfigPanel({
                     <Hash className="h-3.5 w-3.5 text-primary" />
                     话题标签（#Hashtags · 共 {current.hashtags.length} 个）
                   </label>
-                  <span className="text-[11px] text-muted-foreground">支持回车添加，或一次粘贴多个 #标签</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-muted/20 p-2.5">
                   {current.hashtags.length === 0 ? (
-                    <span className="text-[11px] text-muted-foreground">暂无标签，在下方输入添加</span>
+                    <span className="text-[11px] text-muted-foreground">暂无标签</span>
                   ) : (
                     current.hashtags.map((tag) => (
                       <span
@@ -495,7 +498,7 @@ export function PublishConfigPanel({
                     <div className="space-y-2">
                       <label className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
                         <ImageIcon className="h-3.5 w-3.5 text-[#fe2c55]" />
-                        {platform === 'bilibili' ? 'B站首页推荐封面（4:3）' : '抖音横版封面（4:3 · 横屏推荐/PC 端）'}
+                        {platform === 'bilibili' ? 'B站首页推荐封面（4:3）' : '抖音横版封面（4:3）'}
                       </label>
                       <div className="flex gap-2 overflow-x-auto pb-1">
                         {landscapeCandidates.map((img) => {
@@ -672,13 +675,50 @@ export function PublishConfigPanel({
                         />
                         <span>允许他人保存</span>
                       </label>
-                    ) : (
-                      <span className="text-[11px] text-muted-foreground">
-                        点击右上角「发送到{pMeta.name}」后由插件自动打开官方发布页并注入素材与文案
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                 </div>
+
+                {(platform === 'xhs' || platform === 'douyin') && (
+                  <div className="space-y-2 border-t border-border/60 pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                        <FolderPlus className="h-3.5 w-3.5 text-primary" />
+                        加入合集（选填 · 上限 20 字）
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          checked={current.autoCreateCollection !== false}
+                          onChange={(e) => patchPlatform({ autoCreateCollection: e.target.checked })}
+                          className={cn(
+                            'h-3.5 w-3.5',
+                            platform === 'xhs' ? 'accent-[#ff2442]' : 'accent-[#fe2c55]',
+                          )}
+                        />
+                        <span>没有该合集时自动创建</span>
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={current.collection || ''}
+                      onChange={(e) => patchPlatform({ collection: e.target.value })}
+                      placeholder={`输入${pMeta.name}合集名（留空则不加入合集）`}
+                      className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                    />
+                    {Boolean((current.collection || '').trim()) && current.autoCreateCollection !== false && (
+                      <input
+                        type="text"
+                        maxLength={platform === 'xhs' ? 50 : 200}
+                        value={current.collectionDesc || ''}
+                        onChange={(e) => patchPlatform({ collectionDesc: e.target.value })}
+                        placeholder={`合集简介（选填，仅在自动新建合集时使用 · 上限 ${platform === 'xhs' ? 50 : 200} 字）`}
+                        className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                      />
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

@@ -169,6 +169,9 @@ function normalizePlatformPublishConfig(platform, rawCfg, fallbackCopy) {
       originalClaim: Boolean(src.originalClaim),
       allowCopy: src.allowCopy !== false,
       aiGenerated: Boolean(src.aiGenerated),
+      collection: typeof src.collection === 'string' ? src.collection.trim() : '',
+      collectionDesc: typeof src.collectionDesc === 'string' ? src.collectionDesc.trim() : '',
+      autoCreateCollection: src.autoCreateCollection !== false,
     }
   }
   if (platform === 'wechat') {
@@ -185,6 +188,9 @@ function normalizePlatformPublishConfig(platform, rawCfg, fallbackCopy) {
       ...base,
       coverUrlLandscape: typeof src.coverUrlLandscape === 'string' ? src.coverUrlLandscape.trim() : '',
       allowSave: src.allowSave !== false,
+      collection: typeof src.collection === 'string' ? src.collection.trim() : '',
+      collectionDesc: typeof src.collectionDesc === 'string' ? src.collectionDesc.trim() : '',
+      autoCreateCollection: src.autoCreateCollection !== false,
     }
   }
   if (platform === 'bilibili') {

@@ -691,6 +691,381 @@
       if (opt) opt.click()
       else warnings.push('未定位到「保存权限：不允许」，请手动切换')
     }
+
+    // 5. 加入合集（小红书 / 抖音，支持不存在时自动创建）
+    if (meta.collection && String(meta.collection).trim()) {
+      if (platform === 'xhs') {
+        await applyXhsCollection(meta, selectors, warnings)
+      } else if (platform === 'douyin') {
+        await applyDouyinCollection(task, selectors, warnings)
+      }
+    }
+  }
+
+  function normalizeCollectionName(raw) {
+    return String(raw || '').trim().replace(/\s+/g, ' ')
+  }
+
+  function matchesCollectionName(actual, target) {
+    const a = normalizeCollectionName(actual)
+    const b = normalizeCollectionName(target)
+    if (!a || !b) return false
+    return a === b || a.toLowerCase() === b.toLowerCase()
+  }
+
+  async function applyXhsCollection(meta, selectors, warnings) {
+    const targetName = normalizeCollectionName(meta.collection).slice(0, 20)
+    if (!targetName) return
+    const desc = String(meta.collectionDesc || '').trim().slice(0, 50)
+    const autoCreate = meta.autoCreateCollection !== false
+
+    try {
+      const triggerSelectors = selectors.collectionTrigger || ['.collection-plugin-button', '.collection-plugin-choose']
+      const getCurrentTrigger = () => queryFirst(triggerSelectors)
+      const trigger = await waitForSelector(triggerSelectors, 4000)
+      if (!trigger) {
+        warnings.push(`未定位到小红书「加入合集」入口，请手动选择合集「${targetName}」`)
+        return
+      }
+      if (matchesCollectionName(trigger.innerText || trigger.textContent, targetName)) return
+
+      trigger.scrollIntoView({ block: 'center', behavior: 'instant' })
+      trigger.click()
+
+      let popover = null
+      const popStart = Date.now()
+      while (Date.now() - popStart < 3500) {
+        const el = document.querySelector(selectors.collectionPopover || '.collection-plugin-popover-content')
+        if (el && el.offsetParent !== null) {
+          popover = el
+          break
+        }
+        await new Promise((r) => setTimeout(r, 150))
+      }
+      if (!popover) {
+        warnings.push(`未弹出小红书合集列表，请手动选择或创建合集「${targetName}」`)
+        return
+      }
+
+      const items = [...popover.querySelectorAll(selectors.collectionItem || '.collection-plugin-popover-content .item')]
+      const matched = items.find((el) => matchesCollectionName(el.innerText || el.textContent, targetName))
+
+      if (matched) {
+        matched.click()
+        const waitStart = Date.now()
+        while (Date.now() - waitStart < 2500) {
+          const cur = getCurrentTrigger()
+          if (cur && matchesCollectionName(cur.innerText || cur.textContent, targetName)) return
+          await new Promise((r) => setTimeout(r, 150))
+        }
+        const cur = getCurrentTrigger()
+        if (!cur || !matchesCollectionName(cur.innerText || cur.textContent, targetName)) {
+          warnings.push(`点击小红书合集「${targetName}」后未确认生效，请手动核对`)
+        }
+        return
+      }
+
+      if (!autoCreate) {
+        document.body.click()
+        warnings.push(`小红书暂无合集「${targetName}」（未开启自动创建），请手动创建并选择`)
+        return
+      }
+
+      const createBtn =
+        document.querySelector(selectors.collectionCreateTrigger || '.collection-plugin-popover-content .popover-footer') ||
+        findClickableByExactText('创建合集', popover)
+      if (!createBtn) {
+        document.body.click()
+        warnings.push(`小红书暂无合集「${targetName}」，且未找到「创建合集」按钮，请手动创建`)
+        return
+      }
+
+      createBtn.click()
+      const form = await waitForSelector([selectors.collectionCreateModal || '.create-collection-form'], 3500)
+      if (!form) {
+        warnings.push(`未打开小红书「创建合集」弹窗，请手动创建合集「${targetName}」`)
+        return
+      }
+
+      const nameInput = queryFirst(
+        selectors.collectionNameInput || ['.create-collection-input input.d-text', '.create-collection-form input[type="text"]'],
+      )
+      if (!nameInput) {
+        warnings.push(`未定位到小红书合集名称输入框，请手动创建合集「${targetName}」`)
+        return
+      }
+      nameInput.focus()
+      setNativeInputValue(nameInput, targetName)
+      await new Promise((r) => setTimeout(r, 200))
+
+      if (desc) {
+        const descInput = queryFirst(
+          selectors.collectionDescInput || ['.create-collection-textarea textarea.d-text', '.create-collection-form textarea'],
+        )
+        if (descInput) {
+          descInput.focus()
+          setNativeInputValue(descInput, desc)
+          await new Promise((r) => setTimeout(r, 150))
+        }
+      }
+
+      const confirmText = selectors.collectionCreateConfirmText || '创建并加入'
+      const confirmBtn =
+        queryFirst(selectors.collectionCreateConfirm || ['.d-modal-content button.create-btn']) ||
+        [...document.querySelectorAll('.d-modal-content button')].find((b) => (b.innerText || '').trim().includes(confirmText))
+      if (!confirmBtn || confirmBtn.disabled) {
+        warnings.push(`已填好小红书新建合集「${targetName}」，请手动点击「${confirmText}」`)
+        return
+      }
+      confirmBtn.click()
+
+      const doneStart = Date.now()
+      while (Date.now() - doneStart < 5000) {
+        const modalStillOpen = document.querySelector(selectors.collectionCreateModal || '.create-collection-form')
+        const cur = getCurrentTrigger()
+        const curText = cur ? cur.innerText || cur.textContent || '' : ''
+        if (!modalStillOpen && matchesCollectionName(curText, targetName)) return
+        await new Promise((r) => setTimeout(r, 200))
+      }
+
+      const finalCur = getCurrentTrigger()
+      if (!finalCur || !matchesCollectionName(finalCur.innerText || finalCur.textContent, targetName)) {
+        warnings.push(`已尝试创建并加入小红书合集「${targetName}」，请手动核对是否生效`)
+      }
+    } catch {
+      warnings.push(`自动加入/创建小红书合集「${targetName}」失败，请手动操作`)
+    }
+  }
+
+  async function trySelectDouyinCollectionOption(targetName, selectors) {
+    const wrap = await waitForSelector(selectors.collectionWrap || ['[class*="mix-sel-wrap-"]'], 4000)
+    if (!wrap) return { hasTrigger: false, selected: false }
+    const selects = [...wrap.querySelectorAll('.semi-select')]
+    const targetSelect = selects[selects.length - 1]
+    if (!targetSelect) return { hasTrigger: false, selected: false }
+
+    if (matchesCollectionName(targetSelect.innerText || targetSelect.textContent, targetName)) {
+      return { hasTrigger: true, selected: true }
+    }
+
+    targetSelect.scrollIntoView({ block: 'center', behavior: 'instant' })
+    targetSelect.click()
+
+    let options = []
+    const waitStart = Date.now()
+    while (Date.now() - waitStart < 2800) {
+      const dd = document.querySelector(selectors.collectionDropdown || '.mix-dropdown')
+      if (dd && dd.offsetParent !== null) {
+        options = [...dd.querySelectorAll(selectors.collectionOption || '.mix-dropdown .semi-select-option')]
+        if (options.length > 0) break
+      }
+      await new Promise((r) => setTimeout(r, 150))
+    }
+
+    const matched = options.find((el) => {
+      const labelEl = el.querySelector('.semi-select-option-text') || el
+      return matchesCollectionName(labelEl.innerText || labelEl.textContent, targetName)
+    })
+
+    if (matched) {
+      matched.click()
+      await new Promise((r) => setTimeout(r, 400))
+      return { hasTrigger: true, selected: true }
+    }
+
+    // Close dropdown cleanly
+    targetSelect.click()
+    await new Promise((r) => setTimeout(r, 200))
+    return { hasTrigger: true, selected: false }
+  }
+
+  async function applyDouyinCollection(task, selectors, warnings) {
+    const meta = task.meta || {}
+    const targetName = normalizeCollectionName(meta.collection).slice(0, 20)
+    if (!targetName) return
+    const desc = String(meta.collectionDesc || '').trim().slice(0, 200)
+    const autoCreate = meta.autoCreateCollection !== false
+
+    try {
+      const firstTry = await trySelectDouyinCollectionOption(targetName, selectors)
+      if (!firstTry.hasTrigger) {
+        warnings.push(`未定位到抖音「添加合集」下拉框，请手动选择合集「${targetName}」`)
+        return
+      }
+      if (firstTry.selected) return
+
+      if (!autoCreate) {
+        warnings.push(`抖音暂无合集「${targetName}」（未开启自动创建），请前往合集管理手动创建`)
+        return
+      }
+
+      const res = await chrome.runtime.sendMessage({
+        type: 'CREATE_DOUYIN_COLLECTION',
+        payload: {
+          name: targetName,
+          desc,
+          coverFile: task.coverFile || null,
+        },
+      })
+
+      if (!res?.ok) {
+        warnings.push(`自动创建抖音合集「${targetName}」失败（${res?.error || '未知原因'}），请手动创建`)
+        return
+      }
+
+      await new Promise((r) => setTimeout(r, 600))
+      const secondTry = await trySelectDouyinCollectionOption(targetName, selectors)
+      if (!secondTry.selected) {
+        warnings.push(`已自动创建抖音合集「${targetName}」；当前发布页下拉列表未实时刷新，请手动选择或刷新后选择该合集`)
+      }
+    } catch {
+      warnings.push(`自动加入/创建抖音合集「${targetName}」失败，请手动操作`)
+    }
+  }
+
+  async function buildFallbackCollectionCoverFile(name) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1080
+    const ctx = canvas.getContext('2d')
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080)
+    grad.addColorStop(0, '#18181b')
+    grad.addColorStop(1, '#27272a')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 1080, 1080)
+
+    ctx.fillStyle = '#fe2c55'
+    ctx.fillRect(100, 390, 120, 14)
+
+    ctx.fillStyle = '#fafafa'
+    ctx.font = 'bold 76px -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif'
+    const text = String(name || '作品合集').slice(0, 20)
+    const lines = []
+    for (let i = 0; i < text.length; i += 8) lines.push(text.slice(i, i + 8))
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 100, 500 + idx * 105)
+    })
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
+    return new File([blob], 'collection-cover.jpg', { type: 'image/jpeg', lastModified: Date.now() })
+  }
+
+  async function resolveDouyinCollectionCoverFile(coverFileInfo, name) {
+    if (coverFileInfo?.url) {
+      try {
+        const resp = await fetch(coverFileInfo.url, { mode: 'cors', cache: 'no-store' })
+        if (resp.ok) {
+          const blob = await resp.blob()
+          const mime = blob.type && blob.type.startsWith('image/') ? blob.type : guessMime(coverFileInfo.name, 'image/jpeg')
+          return new File([blob], coverFileInfo.name || 'collection-cover.jpg', { type: mime, lastModified: Date.now() })
+        }
+      } catch {
+        // fallback to generated cover
+      }
+    }
+    return buildFallbackCollectionCoverFile(name)
+  }
+
+  async function createDouyinCollectionOnPage(payload, selectors) {
+    const name = normalizeCollectionName(payload?.name).slice(0, 20)
+    const desc = String(payload?.desc || '').trim().slice(0, 200)
+    if (!name) return { ok: false, error: '合集名称不能为空' }
+
+    if (isLoginRequired(selectors)) {
+      return { ok: false, code: 'login_required', error: '抖音创作者中心未登录' }
+    }
+    if (isCaptchaRequired(selectors)) {
+      return { ok: false, code: 'captcha_required', error: '抖音创作者中心需要验证' }
+    }
+
+    const titleInput = await waitForSelector(
+      selectors.collectionCreateTitleInput || ['input[placeholder="请输入合集的标题"]', 'input[placeholder*="合集的标题"]'],
+      12000,
+    )
+    if (!titleInput) {
+      return { ok: false, error: '未定位到抖音合集标题输入框' }
+    }
+    titleInput.focus()
+    setNativeInputValue(titleInput, name)
+    await new Promise((r) => setTimeout(r, 200))
+
+    if (desc) {
+      const descInput = queryFirst(
+        selectors.collectionCreateDescInput || ['textarea[placeholder="请输入合集的简介"]', 'textarea[placeholder*="合集的简介"]'],
+      )
+      if (descInput) {
+        descInput.focus()
+        setNativeInputValue(descInput, desc)
+        await new Promise((r) => setTimeout(r, 150))
+      }
+    }
+
+    // Douyin requires a cover image (设置封面*)
+    const coverInput = await waitForSelector(
+      selectors.collectionCreateCoverInput || ['input[type="file"][class*="upload-btn-input-"]', 'input[type="file"][accept*="image"]'],
+      6000,
+    )
+    if (!coverInput) {
+      return { ok: false, error: '未定位到抖音合集封面上传入口' }
+    }
+    const coverFile = await resolveDouyinCollectionCoverFile(payload?.coverFile, name)
+    const dt = new DataTransfer()
+    dt.items.add(coverFile)
+    coverInput.files = dt.files
+    coverInput.dispatchEvent(new Event('change', { bubbles: true }))
+
+    // Wait for crop modal and click 保存
+    const modalSel = selectors.collectionCreateCropModal || '.semi-modal'
+    const saveText = selectors.collectionCreateCropSaveText || '保存'
+    let cropModal = null
+    const modalStart = Date.now()
+    while (Date.now() - modalStart < 5000) {
+      const m = [...document.querySelectorAll(modalSel)].find((el) => el.offsetParent !== null)
+      if (m) {
+        cropModal = m
+        break
+      }
+      await new Promise((r) => setTimeout(r, 150))
+    }
+    if (cropModal) {
+      const saveBtn = [...cropModal.querySelectorAll('button')].find((b) => (b.innerText || '').trim() === saveText)
+      if (saveBtn) {
+        saveBtn.click()
+        const closeStart = Date.now()
+        while (Date.now() - closeStart < 8000) {
+          const stillOpen = [...document.querySelectorAll(modalSel)].some((el) => el.offsetParent !== null)
+          if (!stillOpen) break
+          await new Promise((r) => setTimeout(r, 150))
+        }
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, 500))
+    const submitText = selectors.collectionCreateSubmitText || '创建'
+    const submitBtn =
+      queryFirst(selectors.collectionCreateSubmit || ['button[class*="btn-create-"]']) ||
+      [...document.querySelectorAll('button')].find((b) => b.offsetParent !== null && (b.innerText || '').trim() === submitText)
+    if (!submitBtn || submitBtn.disabled) {
+      return { ok: false, error: '抖音「创建」按钮不可用，请检查合集名称或封面' }
+    }
+    submitBtn.click()
+
+    const createStart = Date.now()
+    while (Date.now() - createStart < 7000) {
+      if (!window.location.href.includes('/collection/create')) {
+        return { ok: true, name }
+      }
+      await new Promise((r) => setTimeout(r, 250))
+    }
+
+    const toastText = [...document.querySelectorAll('.semi-toast-content-text, [role="alert"]')]
+      .map((el) => (el.innerText || '').trim())
+      .filter(Boolean)
+      .join('；')
+    if (toastText && /失败|重复|已存在|不能|错误/.test(toastText)) {
+      return { ok: false, error: toastText }
+    }
+    return { ok: true, name }
   }
 
   function setNativeInputValue(input, value) {
@@ -2837,6 +3212,13 @@
       sendResponse({ ok: true })
       runPublishTask(message.task, message.selectors)
       return false
+    }
+
+    if (message?.type === 'CREATOR_CREATE_DOUYIN_COLLECTION') {
+      createDouyinCollectionOnPage(message.payload || {}, message.selectors || {})
+        .then((res) => sendResponse(res))
+        .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }))
+      return true
     }
 
     if (message?.type === 'CREATOR_SCRAPE_ANALYTICS') {
